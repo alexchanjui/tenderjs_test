@@ -48,18 +48,34 @@ const pagesData = [
     routePath: "/vendor-profile",
     isActive: true,
   },
+  {
+    pageCode: 600,
+    name: "商品分類管理",
+    description: "管理商品分類",
+    routePath: "/product-categories",
+    isActive: true,
+  },
+  {
+    pageCode: 700,
+    name: "商品標籤管理",
+    description: "管理商品標籤",
+    routePath: "/product-tags",
+    isActive: true,
+  },
 ];
 
 // ==========================================
 // 權限資料
+// actionType：0 GET、1 POST、2 PUT、3 DELETE
+// pageCode：0 代表不屬於頁面的系統 API
 // ==========================================
 const permissionsData = [
-  // 公開 API
+  // 系統 API
   {
     pageCode: 0,
     name: "system:health",
     apiPath: "/api/health",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: false,
     isActive: true,
     description: "健康檢測",
@@ -68,7 +84,7 @@ const permissionsData = [
     pageCode: 0,
     name: "auth:login",
     apiPath: "/api/auth/login",
-    actionType: 1, // POST
+    actionType: 1,
     isRequired: false,
     isActive: true,
     description: "使用者登入",
@@ -77,7 +93,7 @@ const permissionsData = [
     pageCode: 0,
     name: "auth:captcha",
     apiPath: "/api/auth/captcha",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: false,
     isActive: true,
     description: "取得登入驗證碼",
@@ -99,7 +115,7 @@ const permissionsData = [
     pageCode: 0,
     name: "user:me",
     apiPath: "/api/users/me",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "取得當前登入使用者資訊",
@@ -110,7 +126,7 @@ const permissionsData = [
     pageCode: 100,
     name: "user:list",
     apiPath: "/api/users",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢使用者列表",
@@ -119,7 +135,7 @@ const permissionsData = [
     pageCode: 100,
     name: "user:create",
     apiPath: "/api/users",
-    actionType: 1, // POST
+    actionType: 1,
     isRequired: true,
     isActive: true,
     description: "新增使用者",
@@ -128,7 +144,7 @@ const permissionsData = [
     pageCode: 100,
     name: "user:detail",
     apiPath: "/api/users/:id",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢使用者詳細資訊",
@@ -137,7 +153,7 @@ const permissionsData = [
     pageCode: 100,
     name: "user:update",
     apiPath: "/api/users/:id",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新使用者資訊",
@@ -146,7 +162,7 @@ const permissionsData = [
     pageCode: 100,
     name: "user:batch-delete",
     apiPath: "/api/users/batch",
-    actionType: 3, // DELETE
+    actionType: 3,
     isRequired: true,
     isActive: true,
     description: "批次刪除使用者",
@@ -157,7 +173,7 @@ const permissionsData = [
     pageCode: 200,
     name: "role:list",
     apiPath: "/api/roles",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢角色列表",
@@ -166,43 +182,34 @@ const permissionsData = [
     pageCode: 200,
     name: "role:create",
     apiPath: "/api/roles",
-    actionType: 1, // POST
+    actionType: 1,
     isRequired: true,
     isActive: true,
     description: "新增角色",
   },
   {
     pageCode: 200,
-    name: "role:detail",
-    apiPath: "/api/roles/:id",
-    actionType: 0, // GET
-    isRequired: true,
-    isActive: true,
-    description: "查詢角色詳細資訊",
-  },
-  {
-    pageCode: 200,
     name: "role:update",
     apiPath: "/api/roles/:id",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新角色資訊",
   },
   {
     pageCode: 200,
-    name: "role:batch-delete",
-    apiPath: "/api/roles/batch",
-    actionType: 3, // DELETE
+    name: "role:delete",
+    apiPath: "/api/roles/:id",
+    actionType: 3,
     isRequired: true,
     isActive: true,
-    description: "批次刪除角色",
+    description: "刪除角色",
   },
   {
     pageCode: 200,
     name: "role:update-pages",
     apiPath: "/api/roles/:id/pages",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新角色頁面權限",
@@ -213,7 +220,7 @@ const permissionsData = [
     pageCode: 300,
     name: "page:list",
     apiPath: "/api/pages",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢頁面列表",
@@ -222,37 +229,28 @@ const permissionsData = [
     pageCode: 300,
     name: "page:create",
     apiPath: "/api/pages",
-    actionType: 1, // POST
+    actionType: 1,
     isRequired: true,
     isActive: true,
     description: "新增頁面",
   },
   {
     pageCode: 300,
-    name: "page:detail",
-    apiPath: "/api/pages/:id",
-    actionType: 0, // GET
-    isRequired: true,
-    isActive: true,
-    description: "查詢頁面詳細資訊",
-  },
-  {
-    pageCode: 300,
     name: "page:update",
     apiPath: "/api/pages/:id",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新頁面",
   },
   {
     pageCode: 300,
-    name: "page:batch-delete",
-    apiPath: "/api/pages/batch",
-    actionType: 3, // DELETE
+    name: "page:delete",
+    apiPath: "/api/pages/:id",
+    actionType: 3,
     isRequired: true,
     isActive: true,
-    description: "批次刪除頁面",
+    description: "刪除頁面",
   },
 
   // 400 - 業者管理
@@ -260,7 +258,7 @@ const permissionsData = [
     pageCode: 400,
     name: "vendor:list",
     apiPath: "/api/vendors",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢業者列表",
@@ -269,7 +267,7 @@ const permissionsData = [
     pageCode: 400,
     name: "vendor:create",
     apiPath: "/api/vendors",
-    actionType: 1, // POST
+    actionType: 1,
     isRequired: true,
     isActive: true,
     description: "新增業者",
@@ -278,7 +276,7 @@ const permissionsData = [
     pageCode: 400,
     name: "vendor:detail",
     apiPath: "/api/vendors/:id",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢業者詳細資訊",
@@ -287,7 +285,7 @@ const permissionsData = [
     pageCode: 400,
     name: "vendor:update",
     apiPath: "/api/vendors/:id",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新業者資訊",
@@ -296,7 +294,7 @@ const permissionsData = [
     pageCode: 400,
     name: "vendor:batch-delete",
     apiPath: "/api/vendors/batch",
-    actionType: 3, // DELETE
+    actionType: 3,
     isRequired: true,
     isActive: true,
     description: "批次刪除業者",
@@ -305,7 +303,7 @@ const permissionsData = [
     pageCode: 400,
     name: "vendor:pages",
     apiPath: "/api/vendors/:id/pages",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新業者頁面權限",
@@ -316,7 +314,7 @@ const permissionsData = [
     pageCode: 500,
     name: "vendor-profile:detail",
     apiPath: "/api/vendor-profile",
-    actionType: 0, // GET
+    actionType: 0,
     isRequired: true,
     isActive: true,
     description: "查詢業者品牌資訊",
@@ -325,21 +323,96 @@ const permissionsData = [
     pageCode: 500,
     name: "vendor-profile:update",
     apiPath: "/api/vendor-profile",
-    actionType: 2, // PUT
+    actionType: 2,
     isRequired: true,
     isActive: true,
     description: "更新業者品牌資訊",
   },
+
+  // 600 - 商品分類管理
+  {
+    pageCode: 600,
+    name: "product-category:list",
+    apiPath: "/api/product-categories",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "查詢商品分類列表",
+  },
+  {
+    pageCode: 600,
+    name: "product-category:create",
+    apiPath: "/api/product-categories",
+    actionType: 1,
+    isRequired: true,
+    isActive: true,
+    description: "新增商品分類",
+  },
+  {
+    pageCode: 600,
+    name: "product-category:update",
+    apiPath: "/api/product-categories/:id",
+    actionType: 2,
+    isRequired: true,
+    isActive: true,
+    description: "更新商品分類",
+  },
+  {
+    pageCode: 600,
+    name: "product-category:delete",
+    apiPath: "/api/product-categories/:id",
+    actionType: 3,
+    isRequired: true,
+    isActive: true,
+    description: "刪除商品分類",
+  },
+
+  // 700 - 商品標籤管理
+  {
+    pageCode: 700,
+    name: "product-tag:list",
+    apiPath: "/api/product-tags",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "查詢商品標籤列表",
+  },
+  {
+    pageCode: 700,
+    name: "product-tag:create",
+    apiPath: "/api/product-tags",
+    actionType: 1,
+    isRequired: true,
+    isActive: true,
+    description: "新增商品標籤",
+  },
+  {
+    pageCode: 700,
+    name: "product-tag:update",
+    apiPath: "/api/product-tags/:id",
+    actionType: 2,
+    isRequired: true,
+    isActive: true,
+    description: "更新商品標籤",
+  },
+  {
+    pageCode: 700,
+    name: "product-tag:delete",
+    apiPath: "/api/product-tags/:id",
+    actionType: 3,
+    isRequired: true,
+    isActive: true,
+    description: "刪除商品標籤",
+  },
 ];
 
-async function main() {
-  logger.info("🌱 開始建立初始資料...");
+async function main(): Promise<void> {
+  logger.info("開始建立初始資料...");
 
   // ==========================================
-  // Step 1: 建立 Pages
+  // Step 1：同步頁面
   // ==========================================
-
-  logger.info(`📋 同步 Pages (${pagesData.length} 筆)...`);
+  logger.info(`同步 Pages（${pagesData.length} 筆）...`);
 
   const pageIdByCode = new Map<number, number>();
 
@@ -354,6 +427,7 @@ async function main() {
         })
       : null;
 
+    // 沿用原本透過權限關聯、頁面代碼或路徑尋找既有頁面的邏輯
     const existing =
       rule?.pageId != null
         ? await prisma.page.findUnique({
@@ -367,6 +441,7 @@ async function main() {
             },
           });
 
+    // 更新既有頁面時，不變更原本的頁面代碼
     const { pageCode, ...metadata } = page;
 
     const saved = existing
@@ -383,13 +458,33 @@ async function main() {
     pageIdByCode.set(pageCode, saved.id);
   }
 
-  logger.info("✅ Pages 建立完成");
+  logger.info("Pages 同步完成");
 
   // ==========================================
-  // Step 2: 建立 Permissions
+  // Step 2：同步 API 權限
   // ==========================================
+  logger.info(`同步 Permissions（${permissionsData.length} 筆）...`);
 
-  logger.info(`📋 同步 Permissions (${permissionsData.length} 筆)...`);
+  // upsert 不會刪除已從陣列移除的規則，因此明確清除停用項目
+  const obsoletePermissionNames = [
+    "role:detail",
+    "role:batch-delete",
+    "page:detail",
+    "page:batch-delete",
+  ];
+
+  // 非開發環境移除先前可能留下的自動登入規則
+  if (process.env.NODE_ENV !== "development") {
+    obsoletePermissionNames.push("auth:auto-login");
+  }
+
+  await prisma.permission.deleteMany({
+    where: {
+      name: {
+        in: obsoletePermissionNames,
+      },
+    },
+  });
 
   for (const { pageCode, ...permission } of permissionsData) {
     const pageId = pageCode === 0 ? null : pageIdByCode.get(pageCode);
@@ -412,12 +507,11 @@ async function main() {
     });
   }
 
-  logger.info("✅ Permissions 建立完成");
+  logger.info("Permissions 同步完成");
 
   // ==========================================
-  // Step 3: 建立營運 Node
+  // Step 3：建立營運節點
   // ==========================================
-
   const operatorNode = await prisma.node.upsert({
     where: {
       code: "OPS",
@@ -437,37 +531,36 @@ async function main() {
     },
   });
 
-  logger.info("✅ 營運 Node 建立完成");
+  logger.info("營運節點同步完成");
 
   // ==========================================
-  // Step 4: 建立 superAdmin Role
+  // Step 4：建立營運最高管理員角色
   // ==========================================
-
+  // 依最高管理員標記查詢，不再用角色名稱判斷身分
   let superAdminRole = await prisma.role.findFirst({
     where: {
-      name: "superAdmin",
       nodeId: operatorNode.id,
+      isSuperAdmin: true,
     },
   });
 
   if (!superAdminRole) {
     superAdminRole = await prisma.role.create({
       data: {
-        name: "superAdmin",
-        description: "超級管理員",
+        name: "營運最高管理員",
+        description: "營運最高管理員",
         isActive: true,
         nodeId: operatorNode.id,
-        isVendorAdmin: false,
+        isSuperAdmin: true,
       },
     });
   }
 
-  logger.info("✅ superAdmin Role 建立完成");
+  logger.info("營運最高管理員角色建立完成");
 
   // ==========================================
-  // Step 5: 初始化營運與 superAdmin 頁面權限
+  // Step 5：同步營運與最高管理員的頁面權限
   // ==========================================
-
   const activePages = await prisma.page.findMany({
     where: {
       isActive: true,
@@ -477,42 +570,45 @@ async function main() {
     },
   });
 
-  await prisma.$transaction([
-    // 營運可使用所有系統頁面
-    prisma.nodePage.deleteMany({
+  await prisma.$transaction(async (tx) => {
+    // 清除營運原本的頁面授權
+    await tx.nodePage.deleteMany({
       where: {
         nodeId: operatorNode.id,
       },
-    }),
+    });
 
-    prisma.nodePage.createMany({
-      data: activePages.map((page) => ({
-        nodeId: operatorNode.id,
-        pageId: page.id,
-      })),
-    }),
-
-    // superAdmin 擁有營運的所有頁面權限
-    prisma.rolePage.deleteMany({
+    // 清除營運最高管理員原本的頁面權限
+    await tx.rolePage.deleteMany({
       where: {
         roleId: superAdminRole.id,
       },
-    }),
+    });
 
-    prisma.rolePage.createMany({
-      data: activePages.map((page) => ({
-        roleId: superAdminRole.id,
-        pageId: page.id,
-      })),
-    }),
-  ]);
+    if (activePages.length > 0) {
+      // 營運可使用所有啟用頁面
+      await tx.nodePage.createMany({
+        data: activePages.map((page) => ({
+          nodeId: operatorNode.id,
+          pageId: page.id,
+        })),
+      });
 
-  logger.info(`✅ 營運與 superAdmin 頁面權限同步完成 (${activePages.length} 筆)`);
+      // 營運最高管理員擁有相同的頁面權限
+      await tx.rolePage.createMany({
+        data: activePages.map((page) => ({
+          roleId: superAdminRole.id,
+          pageId: page.id,
+        })),
+      });
+    }
+  });
+
+  logger.info(`營運與最高管理員頁面權限同步完成（${activePages.length} 筆）`);
 
   // ==========================================
-  // Step 6: 建立 admin User
+  // Step 6：建立初始管理員帳號
   // ==========================================
-
   const password = await bcrypt.hash("password123", 10);
 
   await prisma.user.upsert({
@@ -534,15 +630,14 @@ async function main() {
     },
   });
 
-  logger.info("✅ admin User 建立完成");
-
-  logger.info("🎉 Seed 完成");
+  logger.info("管理員帳號同步完成");
+  logger.info("Seed 完成");
 }
 
 main()
-  .catch((error) => {
-    logger.error("❌ Seed 執行失敗", error);
-    process.exit(1);
+  .catch((error: unknown) => {
+    logger.error("Seed 執行失敗", error);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();

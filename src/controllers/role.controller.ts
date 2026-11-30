@@ -1,8 +1,6 @@
 // src/controllers/role.controller.ts
 import { plainToInstance } from "class-transformer";
-import { Router } from "express";
-import type { Request, Response } from "express";
-import { BatchDeleteStringIdsDto } from "../dtos/common.dto";
+import { Router, type Request, type Response } from "express";
 import { PaginationRequestDto } from "../dtos/pagination.dto";
 import {
   CreateRoleRequestDto,
@@ -27,31 +25,19 @@ export class RoleController implements IController {
    */
   private initializeRoutes(): void {
     this.router.get("/", validationMiddleware(PaginationRequestDto, "query"), this.getRoles);
-    this.router.get("/:id", this.getRoleById);
-    this.router.post("/", validationMiddleware(CreateRoleRequestDto), this.createRole);
-    this.router.put("/:id", validationMiddleware(UpdateRoleRequestDto), this.updateRole);
-    this.router.delete(
-      "/batch",
-      validationMiddleware(BatchDeleteStringIdsDto),
-      this.batchDeleteRole,
-    );
+
+    this.router.post("/", validationMiddleware(CreateRoleRequestDto, "body"), this.createRole);
+
+    this.router.put("/:id", validationMiddleware(UpdateRoleRequestDto, "body"), this.updateRole);
+
+    this.router.delete("/:id", this.deleteRole);
+
     this.router.put(
       "/:id/pages",
-      validationMiddleware(UpdateRolePagesRequestDto),
+      validationMiddleware(UpdateRolePagesRequestDto, "body"),
       this.updateRolePages,
     );
   }
-
-  /**
-   * 建立角色
-   */
-  private createRole = async (req: Request, res: Response): Promise<void> => {
-    const dto = plainToInstance(CreateRoleRequestDto, req.body);
-
-    await this.roleService.createRole(dto);
-
-    R.success(res);
-  };
 
   /**
    * 取得角色列表
@@ -65,35 +51,32 @@ export class RoleController implements IController {
   };
 
   /**
-   * 取得角色詳細資訊
+   * 建立角色
    */
-  private getRoleById = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
+  private createRole = async (req: Request, res: Response): Promise<void> => {
+    const dto = plainToInstance(CreateRoleRequestDto, req.body);
 
-    const result = await this.roleService.getRoleById(id);
+    await this.roleService.createRole(dto);
 
-    R.success(res, result);
+    R.success(res);
   };
 
   /**
    * 更新角色
    */
   private updateRole = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
     const dto = plainToInstance(UpdateRoleRequestDto, req.body);
 
-    await this.roleService.updateRole(id, dto);
+    await this.roleService.updateRole(req.params.id, dto);
 
     R.success(res);
   };
 
   /**
-   * 批次刪除角色
+   * 刪除角色
    */
-  private batchDeleteRole = async (req: Request, res: Response): Promise<void> => {
-    const dto = plainToInstance(BatchDeleteStringIdsDto, req.body);
-
-    await this.roleService.batchDeleteRole(dto);
+  private deleteRole = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    await this.roleService.deleteRole(req.params.id);
 
     R.success(res);
   };
@@ -102,10 +85,9 @@ export class RoleController implements IController {
    * 更新角色頁面權限
    */
   private updateRolePages = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
     const dto = plainToInstance(UpdateRolePagesRequestDto, req.body);
 
-    await this.roleService.updateRolePages(id, dto);
+    await this.roleService.updateRolePages(req.params.id, dto);
 
     R.success(res);
   };

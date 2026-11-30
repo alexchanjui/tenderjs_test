@@ -36,7 +36,7 @@ export class VendorPrismaRepository implements IVendorRepository {
         data: {
           name: "業者最高管理員",
           nodeId: vendor.id,
-          isVendorAdmin: true,
+          isSuperAdmin: true,
         },
       });
 
@@ -202,7 +202,7 @@ export class VendorPrismaRepository implements IVendorRepository {
       const adminRole = await tx.role.findFirst({
         where: {
           nodeId,
-          ...(node?.type === "OPERATOR" ? { name: "superAdmin" } : { isVendorAdmin: true }),
+          ...(node?.type === "OPERATOR" ? { name: "superAdmin" } : { isSuperAdmin: true }),
         },
       });
 

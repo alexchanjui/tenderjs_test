@@ -88,7 +88,7 @@ class UserRoleDto {
   description!: string;
 
   @Expose()
-  isVendorAdmin!: boolean;
+  isSuperAdmin!: boolean;
 }
 
 /**

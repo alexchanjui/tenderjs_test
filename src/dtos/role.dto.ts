@@ -58,7 +58,7 @@ export class RoleResponseDto {
   nodeId!: string;
 
   @Expose()
-  isVendorAdmin!: boolean;
+  isSuperAdmin!: boolean;
 
   @Expose()
   isActive!: boolean;

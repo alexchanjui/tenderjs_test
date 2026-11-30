@@ -57,14 +57,24 @@ export const invalidateRolePages = async (roleId: string): Promise<void> => {
 };
 
 /**
- * 清除所有角色頁面權限 Redis 快取
+ * 清除所有角色的頁面權限快取
  */
 export const invalidateAllRolePages = async (): Promise<void> => {
-  const keys = await redisInstance.client.keys("role:pages:v3:*");
+  let cursor = "0";
 
-  if (keys.length === 0) {
-    return;
-  }
+  do {
+    const [nextCursor, keys] = await redisInstance.client.scan(
+      cursor,
+      "MATCH",
+      "role:pages:v3:*",
+      "COUNT",
+      200,
+    );
 
-  await redisInstance.client.del(...keys);
+    cursor = nextCursor;
+
+    if (keys.length > 0) {
+      await redisInstance.client.del(...keys);
+    }
+  } while (cursor !== "0");
 };

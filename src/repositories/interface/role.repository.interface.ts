@@ -17,19 +17,17 @@ export type RoleWithPages = Role & {
 };
 
 export interface IRoleRepository {
-  create(data: CreateRoleRequestDto & { nodeId: string }): Promise<Role>;
-  findById(id: string): Promise<RoleWithPages | null>;
-  findByIds(ids: string[]): Promise<Role[]>;
-  findByNodeId(nodeId: string): Promise<Role[]>;
-  findByName(name: string, nodeId: string): Promise<Role | null>;
   findAndCount(params: {
-    skip?: number;
-    take?: number;
-    nodeId?: string;
+    skip: number;
+    take: number;
+    nodeId: string;
     keyword?: string;
   }): Promise<[RoleWithPages[], number]>;
+  findById(id: string): Promise<RoleWithPages | null>;
+  findByNodeId(nodeId: string): Promise<Role[]>;
+  findByName(name: string, nodeId: string): Promise<Role | null>;
+  create(data: CreateRoleRequestDto & { nodeId: string }): Promise<void>;
   update(id: string, data: UpdateRoleRequestDto): Promise<void>;
-  countUsersByRoleIds(ids: string[]): Promise<number>;
-  batchDelete(ids: string[]): Promise<void>;
+  delete(id: string): Promise<void>;
   updatePages(roleId: string, pages: { pageId: number }[]): Promise<void>;
 }
