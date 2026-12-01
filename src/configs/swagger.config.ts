@@ -40,50 +40,17 @@ const options: swaggerJsdoc.Options = {
       },
     },
     tags: [
-      {
-        name: "共用｜Auth",
-        description: "營運端與業者端皆可使用的登入驗證 API",
-      },
-      {
-        name: "共用｜Users",
-        description: "營運端與業者端皆可使用的使用者管理 API",
-      },
-      {
-        name: "共用｜Roles",
-        description: "營運端與業者端皆可使用的角色管理 API",
-      },
-      {
-        name: "共用｜FAQ",
-        description: "營運端與業者端皆可使用的常見問題管理 API",
-      },
-      {
-        name: "共用｜Options",
-        description: "營運端與業者端皆可使用的下拉選項 API",
-      },
-      {
-        name: "共用｜Vendor Profile",
-        description: "營運端與業者端皆可使用的業者品牌資料 API",
-      },
-      {
-        name: "營運端｜Pages",
-        description: "僅供營運端使用的頁面管理 API",
-      },
-      {
-        name: "營運端｜Permissions",
-        description: "僅供營運端使用的權限管理 API",
-      },
-      {
-        name: "營運端｜Vendors",
-        description: "僅供營運端使用的業者管理 API",
-      },
-      {
-        name: "營運端｜Product Categories",
-        description: "僅供營運端使用的商品分類管理 API",
-      },
-      {
-        name: "營運端｜Product Tags",
-        description: "僅供營運端使用的商品標籤管理 API",
-      },
+      { name: "共用｜Auth" },
+      { name: "Users" },
+      { name: "Roles" },
+      { name: "共用｜FAQ" },
+      { name: "共用｜Options" },
+      { name: "共用｜Vendor Profile" },
+      { name: "營運端｜Vendors" },
+      { name: "營運端｜Product Categories" },
+      { name: "營運端｜Product Tags" },
+      { name: "營運端｜Pages" },
+      { name: "營運端｜Permissions" },
     ],
   },
 

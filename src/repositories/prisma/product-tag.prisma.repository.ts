@@ -11,8 +11,8 @@ export class ProductTagPrismaRepository implements IProductTagRepository {
   constructor(private readonly ctx: IDbContext) {}
 
   public async findAndCount(params: {
-    skip?: number;
-    take?: number;
+    skip: number;
+    take: number;
     keyword?: string;
   }): Promise<[ProductTag[], number]> {
     const { skip, take, keyword } = params;

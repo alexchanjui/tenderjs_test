@@ -4,7 +4,7 @@
  * @openapi
  * /roles:
  *   get:
- *     tags: ["營運端／業者端｜Roles"]
+ *     tags: ["Roles"]
  *     summary: 取得目前操作組織的角色列表
  *     security:
  *       - BearerAuth: []
@@ -35,7 +35,7 @@
  *         description: 成功
  *
  *   post:
- *     tags: ["營運端／業者端｜Roles"]
+ *     tags: ["Roles"]
  *     summary: 建立角色
  *     description: 在目前操作的組織建立一般角色，不開放設定最高管理員標記。
  *     security:
@@ -63,7 +63,7 @@
  *
  * /roles/{id}:
  *   put:
- *     tags: ["營運端／業者端｜Roles"]
+ *     tags: ["Roles"]
  *     summary: 更新角色
  *     description: 僅能修改目前操作組織的一般角色，不允許修改最高管理員角色。
  *     security:
@@ -100,7 +100,7 @@
  *         description: 成功
  *
  *   delete:
- *     tags: ["營運端／業者端｜Roles"]
+ *     tags: ["Roles"]
  *     summary: 刪除角色
  *     description: 僅能刪除目前操作組織的一般角色；最高管理員或仍有使用者的角色不可刪除。
  *     security:
@@ -119,7 +119,7 @@
  *
  * /roles/{id}/pages:
  *   put:
- *     tags: ["營運端／業者端｜Roles"]
+ *     tags: ["Roles"]
  *     summary: 更新角色頁面權限
  *     description: 僅能設定目前操作組織的一般角色，權限不可超出組織授權範圍。最高管理員不可手動修改；空陣列代表清空頁面權限。
  *     security:

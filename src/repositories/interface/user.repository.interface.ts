@@ -1,12 +1,12 @@
 import type { Role, RolePage, User } from "@prisma/client";
 import type {
   CreateUserRequestDto,
-  UpdateUserRequestDto,
   UpdatePersonalProfileRequestDto,
+  UpdateUserRequestDto,
 } from "../../dtos/user.dto";
 
 /**
- * 包含角色的使用者資料
+ * 包含角色、頁面權限與所屬節點的使用者資料
  */
 export type UserWithRole = User & {
   role:
@@ -30,19 +30,18 @@ export type UserWithRole = User & {
 };
 
 export interface IUserRepository {
-  create(data: CreateUserRequestDto & { nodeId: string }): Promise<User>;
+  findAndCount(params: {
+    skip: number;
+    take: number;
+    keyword?: string;
+    nodeId: string;
+  }): Promise<[UserWithRole[], number]>;
   findById(id: string): Promise<UserWithRole | null>;
-  findByIds(ids: string[]): Promise<User[]>;
   findByEmail(email: string): Promise<UserWithRole | null>;
   findByAccount(account: string): Promise<UserWithRole | null>;
-  findAndCount(params: {
-    skip?: number;
-    take?: number;
-    keyword?: string;
-    nodeId?: string;
-  }): Promise<[UserWithRole[], number]>;
+  create(data: CreateUserRequestDto & { nodeId: string }): Promise<void>;
   update(id: string, data: UpdateUserRequestDto): Promise<void>;
+  delete(id: string): Promise<void>;
   updatePersonalProfile(id: string, data: UpdatePersonalProfileRequestDto): Promise<void>;
   updatePersonalPassword(id: string, password: string): Promise<void>;
-  batchDelete(ids: string[]): Promise<number>;
 }

@@ -1,4 +1,3 @@
-// src/dtos/user.dto.ts
 import { Expose, Type } from "class-transformer";
 import { IsBoolean, IsEmail, IsOptional, IsString, IsUUID, Length } from "class-validator";
 
@@ -20,9 +19,9 @@ export class UserNodeResponseDto {
  * 建立使用者 Request DTO
  */
 export class CreateUserRequestDto {
-  @IsString({ message: "使用者名稱必須為字串" })
+  @IsString({ message: "帳號必須為字串" })
   @Length(2, 20, {
-    message: "使用者名稱長度需介於 2~20 字元",
+    message: "帳號長度需介於 2~20 字元",
   })
   account!: string;
 
@@ -51,9 +50,9 @@ export class CreateUserRequestDto {
  */
 export class UpdateUserRequestDto {
   @IsOptional()
-  @IsString({ message: "使用者名稱必須為字串" })
+  @IsString({ message: "帳號必須為字串" })
   @Length(2, 20, {
-    message: "使用者名稱長度需介於 2~20 字元",
+    message: "帳號長度需介於 2~20 字元",
   })
   account?: string;
 
@@ -85,7 +84,7 @@ class UserRoleDto {
   name!: string;
 
   @Expose()
-  description!: string;
+  description!: string | null;
 
   @Expose()
   isSuperAdmin!: boolean;

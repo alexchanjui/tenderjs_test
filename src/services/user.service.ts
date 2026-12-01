@@ -1,14 +1,13 @@
 // src/services/user.service.ts
 import bcrypt from "bcrypt";
 import { plainToInstance } from "class-transformer";
-import type { BatchDeleteStringIdsDto } from "../dtos/common.dto";
 import type { PaginationRequestDto, PaginationResponseDto } from "../dtos/pagination.dto";
 import {
-  UpdatePersonalPasswordRequestDto,
-  UpdatePersonalProfileRequestDto,
   UserResponseDto,
   type CreateUserRequestDto,
   type UpdateUserRequestDto,
+  type UpdatePersonalProfileRequestDto,
+  type UpdatePersonalPasswordRequestDto,
 } from "../dtos/user.dto";
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
@@ -31,7 +30,7 @@ export class UserService {
   }
 
   /**
-   * 取得目前操作的 Node ID
+   * 取得目前操作的節點 ID
    */
   private getCurrentNodeId(): string {
     const currentNodeId = this.ctx.currentNodeId;
@@ -41,60 +40,6 @@ export class UserService {
     }
 
     return currentNodeId;
-  }
-
-  /**
-   * 建立使用者
-   */
-  public async createUser(data: CreateUserRequestDto): Promise<void> {
-    const { account, username, email, password, roleId } = data;
-    const currentNodeId = this.getCurrentNodeId();
-
-    const user = await this.ctx.repos.user.findByEmail(email);
-
-    if (user) {
-      throw new AppError(ErrorCode.ACCOUNT_EXIST);
-    }
-
-    // 確認角色存在且與使用者屬於相同節點
-    if (roleId) {
-      const role = await this.ctx.repos.role.findById(roleId);
-
-      if (!role) {
-        throw new AppError(ErrorCode.DATA_NOT_FOUND, "角色不存在");
-      }
-
-      if (role.nodeId !== currentNodeId) {
-        throw new AppError(ErrorCode.REQUEST_DATA, "使用者與角色必須屬於相同節點");
-      }
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // 建立使用者
-    await this.ctx.repos.user.create({
-      account,
-      username,
-      email,
-      password: hashedPassword,
-      nodeId: currentNodeId,
-      roleId,
-    });
-  }
-
-  /**
-   * 取得使用者詳細資訊
-   */
-  public async getUserById(id: string): Promise<UserResponseDto> {
-    const user = await this.ctx.repos.user.findById(id);
-
-    if (!user) {
-      throw new AppError(ErrorCode.ACCOUNT_NOT_EXIST);
-    }
-
-    return plainToInstance(UserResponseDto, user, {
-      excludeExtraneousValues: true,
-    });
   }
 
   /**
@@ -128,52 +73,128 @@ export class UserService {
   }
 
   /**
+   * 建立使用者
+   */
+  public async createUser(data: CreateUserRequestDto): Promise<void> {
+    const currentNodeId = this.getCurrentNodeId();
+
+    const account = await this.ctx.repos.user.findByAccount(data.account);
+
+    if (account) {
+      throw new AppError(ErrorCode.DUPLICATE, "帳號已存在");
+    }
+
+    const email = await this.ctx.repos.user.findByEmail(data.email);
+
+    if (email) {
+      throw new AppError(ErrorCode.DUPLICATE, "Email 已存在");
+    }
+
+    // 指定角色必須存在，且屬於目前操作的節點
+    if (data.roleId) {
+      const role = await this.ctx.repos.role.findById(data.roleId);
+
+      if (!role) {
+        throw new AppError(ErrorCode.DATA_NOT_FOUND, "角色不存在");
+      }
+
+      if (role.nodeId !== currentNodeId) {
+        throw new AppError(ErrorCode.REQUEST_DATA, "使用者與角色必須屬於相同節點");
+      }
+    }
+
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    await this.ctx.repos.user.create({
+      account: data.account,
+      username: data.username,
+      email: data.email,
+      password: hashedPassword,
+      roleId: data.roleId,
+      nodeId: currentNodeId,
+    });
+  }
+
+  /**
    * 更新使用者
    */
-  public async updateUser(id: string, dto: UpdateUserRequestDto): Promise<void> {
+  public async updateUser(id: string, data: UpdateUserRequestDto): Promise<void> {
+    const currentNodeId = this.getCurrentNodeId();
     const user = await this.ctx.repos.user.findById(id);
 
     if (!user) {
       throw new AppError(ErrorCode.ACCOUNT_NOT_EXIST);
     }
 
-    if (dto.roleId) {
-      const role = await this.ctx.repos.role.findById(dto.roleId);
+    // 只能修改目前操作節點的使用者
+    if (user.nodeId !== currentNodeId) {
+      throw new AppError(ErrorCode.FAIL, "不可修改其他組織的使用者");
+    }
+
+    if (user.role?.isSuperAdmin) {
+      throw new AppError(ErrorCode.FAIL, "最高管理員帳號不可修改");
+    }
+
+    // 帳號有變更時，檢查是否與其他使用者重複
+    if (data.account !== undefined && data.account !== user.account) {
+      const account = await this.ctx.repos.user.findByAccount(data.account);
+
+      if (account && account.id !== user.id) {
+        throw new AppError(ErrorCode.DUPLICATE, "帳號已存在");
+      }
+    }
+
+    // Email 有變更時，檢查是否與其他使用者重複
+    if (data.email !== undefined && data.email !== user.email) {
+      const email = await this.ctx.repos.user.findByEmail(data.email);
+
+      if (email && email.id !== user.id) {
+        throw new AppError(ErrorCode.DUPLICATE, "Email 已存在");
+      }
+    }
+
+    if (data.roleId) {
+      const role = await this.ctx.repos.role.findById(data.roleId);
 
       if (!role) {
         throw new AppError(ErrorCode.DATA_NOT_FOUND, "角色不存在");
       }
 
-      if (role.nodeId !== user.nodeId) {
+      if (role.nodeId !== currentNodeId) {
         throw new AppError(ErrorCode.REQUEST_DATA, "使用者與角色必須屬於相同節點");
       }
     }
 
-    await this.ctx.repos.user.update(id, dto);
+    await this.ctx.repos.user.update(id, data);
   }
 
   /**
-   * 批次刪除使用者
+   * 刪除使用者
    */
-  public async batchDeleteUser(dto: BatchDeleteStringIdsDto): Promise<void> {
-    const { ids } = dto;
+  public async deleteUser(id: string): Promise<void> {
     const currentUser = this.getCurrentUser();
+    const currentNodeId = this.getCurrentNodeId();
 
-    if (ids.includes(currentUser.id)) {
+    if (id.toLowerCase() === currentUser.id.toLowerCase()) {
       throw new AppError(ErrorCode.REQUEST_DATA, "無法刪除自己");
     }
 
-    const users = await this.ctx.repos.user.findByIds(ids);
+    const user = await this.ctx.repos.user.findById(id);
 
-    if (users.length !== ids.length) {
+    if (!user) {
       throw new AppError(ErrorCode.ACCOUNT_NOT_EXIST);
     }
 
-    const count = await this.ctx.repos.user.batchDelete(ids);
-
-    if (count !== ids.length) {
-      throw new AppError(ErrorCode.ACCOUNT_NOT_EXIST);
+    // 只能刪除目前操作節點的使用者
+    if (user.nodeId !== currentNodeId) {
+      throw new AppError(ErrorCode.FAIL, "不可刪除其他組織的使用者");
     }
+
+    if (user.role?.isSuperAdmin) {
+      throw new AppError(ErrorCode.FAIL, "最高管理員帳號不可刪除");
+    }
+
+    await this.ctx.repos.user.delete(id);
   }
 
   /**
@@ -181,7 +202,6 @@ export class UserService {
    */
   public async getMyProfile(): Promise<UserResponseDto> {
     const currentUser = this.getCurrentUser();
-
     const user = await this.ctx.repos.user.findById(currentUser.id);
 
     if (!user) {
@@ -195,43 +215,9 @@ export class UserService {
 
     return plainToInstance(
       UserResponseDto,
-      {
-        ...user,
-        pageCodes,
-      },
-      {
-        excludeExtraneousValues: true,
-      },
+      { ...user, pageCodes },
+      { excludeExtraneousValues: true },
     );
-  }
-
-  /**
-   * 更新個人密碼
-   */
-  public async updatePersonalPassword(data: UpdatePersonalPasswordRequestDto): Promise<void> {
-    const currentUser = this.getCurrentUser();
-
-    const user = await this.ctx.repos.user.findById(currentUser.id);
-
-    if (!user) {
-      throw new AppError(ErrorCode.DATA_NOT_FOUND);
-    }
-
-    const isPasswordValid = await bcrypt.compare(data.oldPassword, user.password);
-
-    if (!isPasswordValid) {
-      throw new AppError(ErrorCode.PASSWORD_ERROR, "舊密碼錯誤");
-    }
-
-    const isSamePassword = await bcrypt.compare(data.newPassword, user.password);
-
-    if (isSamePassword) {
-      throw new AppError(ErrorCode.PASSWORD_ERROR, "新密碼不可與目前密碼相同");
-    }
-
-    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
-
-    await this.ctx.repos.user.updatePersonalPassword(currentUser.id, hashedPassword);
   }
 
   /**
@@ -240,12 +226,40 @@ export class UserService {
   public async updatePersonalProfile(data: UpdatePersonalProfileRequestDto): Promise<void> {
     const currentUser = this.getCurrentUser();
 
-    const user = await this.ctx.repos.user.findById(currentUser.id);
+    // 排除自己的資料，確認 Email 沒有被其他使用者使用
+    const existingEmail = await this.ctx.repos.user.findByEmail(data.email);
 
-    if (!user) {
-      throw new AppError(ErrorCode.DATA_NOT_FOUND);
+    if (existingEmail && existingEmail.id.toLowerCase() !== currentUser.id.toLowerCase()) {
+      throw new AppError(ErrorCode.DUPLICATE, "Email 已存在");
     }
 
     await this.ctx.repos.user.updatePersonalProfile(currentUser.id, data);
+  }
+
+  /**
+   * 更新個人密碼
+   */
+  public async updatePersonalPassword(data: UpdatePersonalPasswordRequestDto): Promise<void> {
+    const currentUser = this.getCurrentUser();
+    const user = await this.ctx.repos.user.findById(currentUser.id);
+
+    if (!user) {
+      throw new AppError(ErrorCode.ACCOUNT_NOT_EXIST);
+    }
+
+    const isPasswordValid = await bcrypt.compare(data.oldPassword, user.password);
+
+    if (!isPasswordValid) {
+      throw new AppError(ErrorCode.PASSWORD_ERROR, "舊密碼錯誤");
+    }
+
+    // 舊密碼已驗證成功，直接比較新舊輸入即可
+    if (data.newPassword === data.oldPassword) {
+      throw new AppError(ErrorCode.PASSWORD_ERROR, "新密碼不可與目前密碼相同");
+    }
+
+    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+
+    await this.ctx.repos.user.updatePersonalPassword(currentUser.id, hashedPassword);
   }
 }

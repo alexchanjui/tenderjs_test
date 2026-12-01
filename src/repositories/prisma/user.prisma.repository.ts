@@ -1,9 +1,7 @@
-// src/repositories/prisma/user.prisma.repository.ts
-import type { User } from "@prisma/client";
 import type {
   CreateUserRequestDto,
-  UpdateUserRequestDto,
   UpdatePersonalProfileRequestDto,
+  UpdateUserRequestDto,
 } from "../../dtos/user.dto";
 import type { IDbContext } from "../../types/db.context";
 import type { IUserRepository, UserWithRole } from "../interface/user.repository.interface";
@@ -11,16 +9,72 @@ import type { IUserRepository, UserWithRole } from "../interface/user.repository
 export class UserPrismaRepository implements IUserRepository {
   constructor(private readonly ctx: IDbContext) {}
 
-  /**
-   * 建立使用者
-   */
-  public async create(data: CreateUserRequestDto & { nodeId: string }): Promise<User> {
-    return this.ctx.prisma.user.create({ data });
+  public async findAndCount(params: {
+    skip: number;
+    take: number;
+    keyword?: string;
+    nodeId: string;
+  }): Promise<[UserWithRole[], number]> {
+    const { skip, take, nodeId, keyword } = params;
+
+    const where = {
+      nodeId,
+      ...(keyword && {
+        OR: [
+          {
+            account: {
+              contains: keyword,
+            },
+          },
+          {
+            username: {
+              contains: keyword,
+            },
+          },
+        ],
+      }),
+    };
+
+    return this.ctx.prisma.$transaction([
+      this.ctx.prisma.user.findMany({
+        where,
+        skip,
+        take,
+        orderBy: {
+          createdAt: "desc",
+        },
+        include: {
+          role: {
+            include: {
+              rolePages: {
+                include: {
+                  page: {
+                    select: {
+                      pageCode: true,
+                      isActive: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          node: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              type: true,
+              isActive: true,
+            },
+          },
+        },
+      }),
+      this.ctx.prisma.user.count({
+        where,
+      }),
+    ]);
   }
 
-  /**
-   * 根據 ID 取得使用者
-   */
   public async findById(id: string): Promise<UserWithRole | null> {
     return this.ctx.prisma.user.findUnique({
       where: { id },
@@ -52,22 +106,6 @@ export class UserPrismaRepository implements IUserRepository {
     });
   }
 
-  /**
-   * 根據 ID 列表取得使用者
-   */
-  public async findByIds(ids: string[]): Promise<User[]> {
-    return this.ctx.prisma.user.findMany({
-      where: {
-        id: {
-          in: ids,
-        },
-      },
-    });
-  }
-
-  /**
-   * 根據 Email 取得使用者
-   */
   public async findByEmail(email: string): Promise<UserWithRole | null> {
     return this.ctx.prisma.user.findUnique({
       where: { email },
@@ -134,74 +172,19 @@ export class UserPrismaRepository implements IUserRepository {
   }
 
   /**
-   * 取得使用者列表 (分頁)
+   * 建立使用者，密碼由 Service 雜湊後傳入
    */
-  public async findAndCount(params: {
-    skip?: number;
-    take?: number;
-    nodeId?: string;
-    keyword?: string;
-  }): Promise<[UserWithRole[], number]> {
-    const { skip, take, nodeId, keyword } = params;
-
-    const where = {
-      ...(nodeId && {
-        nodeId,
-      }),
-      ...(keyword && {
-        OR: [
-          {
-            account: {
-              contains: keyword,
-            },
-          },
-          {
-            username: {
-              contains: keyword,
-            },
-          },
-        ],
-      }),
-    };
-
-    return this.ctx.prisma.$transaction([
-      this.ctx.prisma.user.findMany({
-        where,
-        skip,
-        take,
-        orderBy: {
-          createdAt: "desc",
-        },
-        include: {
-          role: {
-            include: {
-              rolePages: {
-                include: {
-                  page: {
-                    select: {
-                      pageCode: true,
-                      isActive: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
-          node: {
-            select: {
-              id: true,
-              code: true,
-              name: true,
-              type: true,
-              isActive: true,
-            },
-          },
-        },
-      }),
-      this.ctx.prisma.user.count({
-        where,
-      }),
-    ]);
+  public async create(data: CreateUserRequestDto & { nodeId: string }): Promise<void> {
+    await this.ctx.prisma.user.create({
+      data: {
+        account: data.account,
+        username: data.username,
+        email: data.email,
+        password: data.password,
+        roleId: data.roleId,
+        nodeId: data.nodeId,
+      },
+    });
   }
 
   /**
@@ -210,23 +193,23 @@ export class UserPrismaRepository implements IUserRepository {
   public async update(id: string, data: UpdateUserRequestDto): Promise<void> {
     await this.ctx.prisma.user.update({
       where: { id },
-      data,
+      data: {
+        account: data.account,
+        username: data.username,
+        email: data.email,
+        roleId: data.roleId,
+        isActive: data.isActive,
+      },
     });
   }
 
   /**
-   * 批次刪除使用者
+   * 刪除使用者
    */
-  public async batchDelete(ids: string[]): Promise<number> {
-    const result = await this.ctx.prisma.user.deleteMany({
-      where: {
-        id: {
-          in: ids,
-        },
-      },
+  public async delete(id: string): Promise<void> {
+    await this.ctx.prisma.user.delete({
+      where: { id },
     });
-
-    return result.count;
   }
 
   /**
@@ -238,7 +221,10 @@ export class UserPrismaRepository implements IUserRepository {
   ): Promise<void> {
     await this.ctx.prisma.user.update({
       where: { id },
-      data,
+      data: {
+        username: data.username,
+        email: data.email,
+      },
     });
   }
 

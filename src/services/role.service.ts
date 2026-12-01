@@ -5,8 +5,8 @@ import type { PaginationRequestDto, PaginationResponseDto } from "../dtos/pagina
 import {
   RoleResponseDto,
   type CreateRoleRequestDto,
-  type UpdateRolePagesRequestDto,
   type UpdateRoleRequestDto,
+  type UpdateRolePagesRequestDto,
 } from "../dtos/role.dto";
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
@@ -100,16 +100,15 @@ export class RoleService {
       throw new AppError(ErrorCode.FAIL, "不可修改其他組織的角色");
     }
 
-    // 最高管理員角色不可修改
     if (role.isSuperAdmin) {
       throw new AppError(ErrorCode.FAIL, "最高管理員角色不可修改");
     }
 
     // 名稱有變更時，檢查同一節點內是否重複
     if (data.name !== undefined && data.name !== role.name) {
-      const existingRole = await this.ctx.repos.role.findByName(data.name, role.nodeId);
+      const existingRole = await this.ctx.repos.role.findByName(data.name, currentNodeId);
 
-      if (existingRole) {
+      if (existingRole && existingRole.id !== role.id) {
         throw new AppError(ErrorCode.DUPLICATE, "角色名稱已存在");
       }
     }
@@ -133,19 +132,15 @@ export class RoleService {
       throw new AppError(ErrorCode.FAIL, "不可刪除其他組織的角色");
     }
 
-    // 最高管理員角色不可刪除
     if (role.isSuperAdmin) {
       throw new AppError(ErrorCode.REQUEST_DATA, "最高管理員角色不可刪除");
     }
 
-    // 仍有使用者使用此角色時，不允許刪除
     if (role._count.users > 0) {
       throw new AppError(ErrorCode.FAIL, `此角色仍有 ${role._count.users} 位使用者使用，無法刪除`);
     }
 
     await this.ctx.repos.role.delete(id);
-
-    // 刪除角色後清除其權限快取
     await invalidateRolePages(id);
   }
 
@@ -165,25 +160,23 @@ export class RoleService {
       throw new AppError(ErrorCode.FAIL, "不可設定其他組織的角色權限");
     }
 
-    // 營運與業者最高管理員的頁面權限皆不開放手動修改
     if (role.isSuperAdmin) {
       throw new AppError(ErrorCode.FAIL, "最高管理員權限不可手動修改");
     }
 
-    // 檢查頁面代碼是否重複
     if (new Set(dto.pageCodes).size !== dto.pageCodes.length) {
       throw new AppError(ErrorCode.REQUEST_DATA, "頁面不可重複設定");
     }
 
-    // 查詢本次設定的頁面
+    // 查詢指定頁面，並取得儲存權限需要的頁面 ID
     const pages = await this.ctx.repos.page.findByCodes(dto.pageCodes);
 
     if (pages.length !== dto.pageCodes.length) {
       throw new AppError(ErrorCode.DATA_NOT_FOUND, "頁面不存在");
     }
 
-    // 取得角色所屬組織被授權的頁面
-    const node = await this.ctx.repos.vendor.findById(role.nodeId);
+    // 取得目前節點已授權的頁面
+    const node = await this.ctx.repos.vendor.findById(currentNodeId);
 
     if (!node) {
       throw new AppError(ErrorCode.DATA_NOT_FOUND, "組織節點不存在");
@@ -191,18 +184,18 @@ export class RoleService {
 
     const nodePageCodes = new Set(node.nodePages.map((nodePage) => nodePage.page.pageCode));
 
-    // 角色權限不可超出組織授權範圍
     if (dto.pageCodes.some((pageCode) => !nodePageCodes.has(pageCode))) {
       throw new AppError(ErrorCode.FAIL, "角色頁面權限不可超出組織授權範圍");
     }
 
-    const rolePages = pages.map((page) => ({
-      pageId: page.id,
-    }));
+    await this.ctx.repos.role.updatePages(
+      roleId,
+      pages.map((page) => ({
+        pageId: page.id,
+      })),
+    );
 
-    await this.ctx.repos.role.updatePages(roleId, rolePages);
-
-    // 清除舊權限快取，下次讀取時取得更新後的權限
+    // 清除舊的角色權限快取，下次讀取時取得最新權限
     await invalidateRolePages(roleId);
   }
 }

@@ -11,8 +11,8 @@ export class ProductCategoryPrismaRepository implements IProductCategoryReposito
   constructor(private readonly ctx: IDbContext) {}
 
   public async findAndCount(params: {
-    skip?: number;
-    take?: number;
+    skip: number;
+    take: number;
     keyword?: string;
   }): Promise<[ProductCategory[], number]> {
     const { skip, take, keyword } = params;
