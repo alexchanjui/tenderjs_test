@@ -4,7 +4,7 @@
  * @openapi
  * /pages:
  *   get:
- *     tags: ["營運端｜Pages"]
+ *     tags: ["營運｜Pages"]
  *     summary: 取得頁面列表
  *     security:
  *       - BearerAuth: []
@@ -35,7 +35,7 @@
  *         description: 成功
  *
  *   post:
- *     tags: ["營運端｜Pages"]
+ *     tags: ["營運｜Pages"]
  *     summary: 建立頁面
  *     security:
  *       - BearerAuth: []
@@ -71,7 +71,7 @@
  *
  * /pages/{id}:
  *   put:
- *     tags: ["營運端｜Pages"]
+ *     tags: ["營運｜Pages"]
  *     summary: 更新頁面
  *     security:
  *       - BearerAuth: []
@@ -109,7 +109,7 @@
  *         description: 成功
  *
  *   delete:
- *     tags: ["營運端｜Pages"]
+ *     tags: ["營運｜Pages"]
  *     summary: 刪除頁面
  *     security:
  *       - BearerAuth: []

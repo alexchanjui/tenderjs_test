@@ -4,69 +4,65 @@
  * @openapi
  * /vendor-profile:
  *   get:
- *     tags: ["共用｜Vendor Profile"]
- *     summary: 取得業者品牌資訊
- *     description: 取得目前操作 Node 的業者品牌資訊；未提供 X-Node-Id 時使用登入者所屬 Node
+ *     tags: ["Vendor Profile"]
+ *     summary: "取得業者品牌資訊"
+ *     description: "取得目前操作節點的品牌資訊，包含依排序排列的主視覺橫幅。"
  *     security:
  *       - BearerAuth: []
- *     parameters:
- *       - $ref: "#/components/parameters/NodeIdHeader"
  *     responses:
  *       200:
- *         description: 成功
+ *         description: "成功"
  *
  *   put:
- *     tags: ["共用｜Vendor Profile"]
- *     summary: 更新業者品牌資訊
- *     description: 更新目前操作 Node 的業者品牌資訊；未提供 X-Node-Id 時使用登入者所屬 Node
+ *     tags: ["Vendor Profile"]
+ *     summary: "更新業者品牌資訊"
+ *     description: "更新目前操作節點的品牌資訊。主視覺橫幅整批取代，空陣列代表清空。"
  *     security:
  *       - BearerAuth: []
- *     parameters:
- *       - $ref: "#/components/parameters/NodeIdHeader"
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - brandName
- *               - banners
+ *             required: [brandName, banners]
  *             properties:
  *               brandName:
  *                 type: string
- *                 example: 測試品牌
+ *                 minLength: 1
+ *                 example: "高雄客運"
  *               description:
  *                 type: string
- *                 example: 品牌介紹
+ *                 example: "提供旅遊與交通服務"
  *               brandImage:
  *                 type: string
- *                 example: /res/images/vendor/brand.png
+ *                 example: "/uploads/brand.png"
  *               phone:
  *                 type: string
- *                 example: "02-12345678"
+ *                 example: "07-1234567"
  *               email:
  *                 type: string
- *                 format: email
- *                 example: vendor@example.com
+ *                 description: "聯絡 Email，可傳空字串；非空字串須符合 Email 格式。"
+ *                 example: "service@example.com"
  *               address:
  *                 type: string
- *                 example: 台北市信義區
+ *                 example: "高雄市三民區"
  *               banners:
  *                 type: array
  *                 maxItems: 5
  *                 items:
  *                   type: object
- *                   required:
- *                     - imageUrl
+ *                   required: [imageUrl]
  *                   properties:
  *                     imageUrl:
  *                       type: string
- *                       example: /res/images/vendor/banner.png
+ *                       minLength: 1
+ *                       example: "/uploads/banner.png"
  *                     sortOrder:
  *                       type: integer
+ *                       description: "未傳時依陣列順序從 1 開始設定。"
  *                       example: 1
  *     responses:
  *       200:
- *         description: 成功
+ *         description: "成功"
  */

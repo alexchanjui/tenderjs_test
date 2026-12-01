@@ -4,9 +4,9 @@ import { invalidateNodePages } from "../caches/nodePage.cache";
 import { invalidateRolePages } from "../caches/rolePage.cache";
 import type { PaginationRequestDto, PaginationResponseDto } from "../dtos/pagination.dto";
 import {
-  CreateVendorRequestDto,
-  UpdateVendorRequestDto,
   VendorResponseDto,
+  type CreateVendorRequestDto,
+  type UpdateVendorRequestDto,
 } from "../dtos/vendor.dto";
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
@@ -14,31 +14,6 @@ import type { IServiceContext } from "../types/service.context";
 
 export class VendorService {
   constructor(private readonly ctx: IServiceContext) {}
-
-  /**
-   * 建立業者
-   */
-  public async createVendor(data: CreateVendorRequestDto): Promise<void> {
-    const vendor = await this.ctx.repos.vendor.findByCode(data.code);
-
-    if (vendor) {
-      throw new AppError(ErrorCode.DUPLICATE, "業者代碼已存在");
-    }
-
-    const accountUser = await this.ctx.repos.user.findByAccount(data.admin.account);
-
-    if (accountUser) {
-      throw new AppError(ErrorCode.ACCOUNT_EXIST, "管理員帳號已存在");
-    }
-
-    const emailUser = await this.ctx.repos.user.findByEmail(data.admin.email);
-
-    if (emailUser) {
-      throw new AppError(ErrorCode.ACCOUNT_EXIST, "管理員 Email 已存在");
-    }
-
-    await this.ctx.repos.vendor.createWithAdmin(data);
-  }
 
   /**
    * 取得業者列表（分頁）
@@ -69,18 +44,28 @@ export class VendorService {
   }
 
   /**
-   * 取得業者詳細資訊
+   * 建立業者
    */
-  public async getVendorById(id: string): Promise<VendorResponseDto> {
-    const vendor = await this.ctx.repos.vendor.findById(id);
+  public async createVendor(data: CreateVendorRequestDto): Promise<void> {
+    const vendor = await this.ctx.repos.vendor.findByCode(data.code);
 
-    if (!vendor) {
-      throw new AppError(ErrorCode.DATA_NOT_FOUND, "業者不存在");
+    if (vendor) {
+      throw new AppError(ErrorCode.DUPLICATE, "組織代碼已存在");
     }
 
-    return plainToInstance(VendorResponseDto, vendor, {
-      excludeExtraneousValues: true,
-    });
+    const accountUser = await this.ctx.repos.user.findByAccount(data.admin.account);
+
+    if (accountUser) {
+      throw new AppError(ErrorCode.ACCOUNT_EXIST, "管理員帳號已存在");
+    }
+
+    const emailUser = await this.ctx.repos.user.findByEmail(data.admin.email);
+
+    if (emailUser) {
+      throw new AppError(ErrorCode.ACCOUNT_EXIST, "管理員 Email 已存在");
+    }
+
+    await this.ctx.repos.vendor.createWithAdmin(data);
   }
 
   /**
@@ -93,35 +78,57 @@ export class VendorService {
       throw new AppError(ErrorCode.DATA_NOT_FOUND, "業者不存在");
     }
 
+    if (vendor.type === "OPERATOR") {
+      throw new AppError(ErrorCode.FAIL, "營運資料不可透過業者管理修改");
+    }
+
     await this.ctx.repos.vendor.update(id, data);
   }
 
   /**
-   * 批次刪除業者
+   * 刪除業者
    */
-  public async batchDeleteVendor(ids: string[]): Promise<void> {
-    await this.ctx.repos.vendor.batchDelete(ids);
-  }
-
-  /**
-   * 更新業者頁面權限
-   */
-  public async updateVendorPages(id: string, pageCodes: number[]): Promise<void> {
-    // 確認業者存在
+  public async deleteVendor(id: string): Promise<void> {
     const vendor = await this.ctx.repos.vendor.findById(id);
 
     if (!vendor) {
       throw new AppError(ErrorCode.DATA_NOT_FOUND, "業者不存在");
     }
 
-    // 確認頁面代碼都存在
+    if (vendor.type === "OPERATOR") {
+      throw new AppError(ErrorCode.FAIL, "營運節點不可刪除");
+    }
+
+    await this.ctx.repos.vendor.delete(id);
+
+    await invalidateNodePages(id);
+  }
+
+  /**
+   * 更新業者頁面權限
+   */
+  public async updateVendorPages(id: string, pageCodes: number[]): Promise<void> {
+    const vendor = await this.ctx.repos.vendor.findById(id);
+
+    if (!vendor) {
+      throw new AppError(ErrorCode.DATA_NOT_FOUND, "業者不存在");
+    }
+
+    // 防止透過組織授權間接修改營運最高管理員的權限
+    if (vendor.type === "OPERATOR") {
+      throw new AppError(ErrorCode.FAIL, "營運頁面權限不可手動修改");
+    }
+
+    if (new Set(pageCodes).size !== pageCodes.length) {
+      throw new AppError(ErrorCode.REQUEST_DATA, "頁面不可重複設定");
+    }
+
     const pages = await this.ctx.repos.page.findByCodes(pageCodes);
 
     if (pages.length !== pageCodes.length) {
       throw new AppError(ErrorCode.DATA_NOT_FOUND, "部分頁面不存在");
     }
 
-    // 更新業者頁面權限
     await this.ctx.repos.vendor.updatePages(
       id,
       pages.map((page) => ({
@@ -129,12 +136,12 @@ export class VendorService {
       })),
     );
 
-    // 清除業者頁面權限快取
-    await invalidateNodePages(id);
-
-    // 清除業者所有角色的頁面權限快取
+    // 組織與角色授權都有變更，因此一起清除舊快取
     const roles = await this.ctx.repos.role.findByNodeId(id);
 
-    await Promise.all(roles.map((role) => invalidateRolePages(role.id)));
+    await Promise.all([
+      invalidateNodePages(id),
+      ...roles.map((role) => invalidateRolePages(role.id)),
+    ]);
   }
 }

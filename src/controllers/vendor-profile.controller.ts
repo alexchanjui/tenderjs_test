@@ -1,9 +1,9 @@
 // src/controllers/vendor-profile.controller.ts
 import { plainToInstance } from "class-transformer";
-import { Request, Response, Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { UpdateVendorProfileRequestDto } from "../dtos/vendor-profile.dto";
 import { validationMiddleware } from "../middlewares/validation.middleware";
-import { VendorProfileService } from "../services/vendor-profile.service";
+import type { VendorProfileService } from "../services/vendor-profile.service";
 import * as R from "../utils/response";
 import type { IController } from "./interface/controller.interface";
 

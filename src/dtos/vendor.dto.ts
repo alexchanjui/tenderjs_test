@@ -10,6 +10,8 @@ import {
   IsString,
   Length,
   ValidateNested,
+  IsDefined,
+  IsObject,
 } from "class-validator";
 
 /**
@@ -52,6 +54,8 @@ export class CreateVendorRequestDto {
   @Length(0, 200, { message: "業者說明長度需介於 0~200 字元" })
   description?: string;
 
+  @IsDefined({ message: "管理員資訊不得為空" })
+  @IsObject({ message: "管理員資訊必須為物件" })
   @ValidateNested()
   @Type(() => CreateVendorAdminDto)
   admin!: CreateVendorAdminDto;

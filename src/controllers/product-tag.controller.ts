@@ -19,14 +19,10 @@ export class ProductTagController implements IController {
 
   private initializeRoutes(): void {
     this.router.get("/", validationMiddleware(PaginationRequestDto, "query"), this.getProductTags);
-    this.router.post(
-      "/",
-      validationMiddleware(CreateProductTagRequestDto, "body"),
-      this.createProductTag,
-    );
+    this.router.post("/", validationMiddleware(CreateProductTagRequestDto), this.createProductTag);
     this.router.put(
       "/:id",
-      validationMiddleware(UpdateProductTagRequestDto, "body"),
+      validationMiddleware(UpdateProductTagRequestDto),
       this.updateProductTag,
     );
     this.router.delete("/:id", this.deleteProductTag);

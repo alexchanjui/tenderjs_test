@@ -27,12 +27,12 @@ export class ProductCategoryController implements IController {
     );
     this.router.post(
       "/",
-      validationMiddleware(CreateProductCategoryRequestDto, "body"),
+      validationMiddleware(CreateProductCategoryRequestDto),
       this.createProductCategory,
     );
     this.router.put(
       "/:id",
-      validationMiddleware(UpdateProductCategoryRequestDto, "body"),
+      validationMiddleware(UpdateProductCategoryRequestDto),
       this.updateProductCategory,
     );
     this.router.delete("/:id", this.deleteProductCategory);

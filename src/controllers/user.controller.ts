@@ -28,17 +28,17 @@ export class UserController implements IController {
     this.router.get("/me", this.getMyProfile);
     this.router.put(
       "/me",
-      validationMiddleware(UpdatePersonalProfileRequestDto, "body"),
+      validationMiddleware(UpdatePersonalProfileRequestDto),
       this.updatePersonalProfile,
     );
     this.router.put(
       "/me/password",
-      validationMiddleware(UpdatePersonalPasswordRequestDto, "body"),
+      validationMiddleware(UpdatePersonalPasswordRequestDto),
       this.updatePersonalPassword,
     );
     this.router.get("/", validationMiddleware(PaginationRequestDto, "query"), this.getUsers);
-    this.router.post("/", validationMiddleware(CreateUserRequestDto, "body"), this.createUser);
-    this.router.put("/:id", validationMiddleware(UpdateUserRequestDto, "body"), this.updateUser);
+    this.router.post("/", validationMiddleware(CreateUserRequestDto), this.createUser);
+    this.router.put("/:id", validationMiddleware(UpdateUserRequestDto), this.updateUser);
     this.router.delete("/:id", this.deleteUser);
   }
 

@@ -18,8 +18,8 @@ export class PageController implements IController {
 
   private initializeRoutes(): void {
     this.router.get("/", validationMiddleware(PaginationRequestDto, "query"), this.getPages);
-    this.router.post("/", validationMiddleware(CreatePageRequestDto, "body"), this.createPage);
-    this.router.put("/:id", validationMiddleware(UpdatePageRequestDto, "body"), this.updatePage);
+    this.router.post("/", validationMiddleware(CreatePageRequestDto), this.createPage);
+    this.router.put("/:id", validationMiddleware(UpdatePageRequestDto), this.updatePage);
     this.router.delete("/:id", this.deletePage);
   }
 

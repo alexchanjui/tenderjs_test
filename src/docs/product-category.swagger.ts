@@ -4,7 +4,7 @@
  * @openapi
  * /product-categories:
  *   get:
- *     tags: ["營運端｜Product Categories"]
+ *     tags: ["營運｜Product Categories"]
  *     summary: 取得商品分類列表
  *     security:
  *       - BearerAuth: []
@@ -35,7 +35,7 @@
  *         description: 成功
  *
  *   post:
- *     tags: ["營運端｜Product Categories"]
+ *     tags: ["營運｜Product Categories"]
  *     summary: 建立商品分類
  *     security:
  *       - BearerAuth: []
@@ -66,7 +66,7 @@
  *
  * /product-categories/{id}:
  *   put:
- *     tags: ["營運端｜Product Categories"]
+ *     tags: ["營運｜Product Categories"]
  *     summary: 更新商品分類
  *     security:
  *       - BearerAuth: []
@@ -103,7 +103,7 @@
  *         description: 成功
  *
  *   delete:
- *     tags: ["營運端｜Product Categories"]
+ *     tags: ["營運｜Product Categories"]
  *     summary: 刪除商品分類
  *     security:
  *       - BearerAuth: []

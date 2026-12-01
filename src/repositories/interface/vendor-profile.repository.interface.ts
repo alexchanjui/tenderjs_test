@@ -13,5 +13,5 @@ export type VendorProfileWithBanners = Prisma.VendorProfileGetPayload<{
 
 export interface IVendorProfileRepository {
   findByNodeId(nodeId: string): Promise<VendorProfileWithBanners | null>;
-  update(nodeId: string, data: UpdateVendorProfileRequestDto): Promise<VendorProfileWithBanners>;
+  update(nodeId: string, data: UpdateVendorProfileRequestDto): Promise<void>;
 }

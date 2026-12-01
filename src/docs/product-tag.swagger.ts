@@ -4,7 +4,7 @@
  * @openapi
  * /product-tags:
  *   get:
- *     tags: ["營運端｜Product Tags"]
+ *     tags: ["營運｜Product Tags"]
  *     summary: 取得商品標籤列表
  *     security:
  *       - BearerAuth: []
@@ -35,7 +35,7 @@
  *         description: 成功
  *
  *   post:
- *     tags: ["營運端｜Product Tags"]
+ *     tags: ["營運｜Product Tags"]
  *     summary: 建立商品標籤
  *     security:
  *       - BearerAuth: []
@@ -66,7 +66,7 @@
  *
  * /product-tags/{id}:
  *   put:
- *     tags: ["營運端｜Product Tags"]
+ *     tags: ["營運｜Product Tags"]
  *     summary: 更新商品標籤
  *     security:
  *       - BearerAuth: []
@@ -103,7 +103,7 @@
  *         description: 成功
  *
  *   delete:
- *     tags: ["營運端｜Product Tags"]
+ *     tags: ["營運｜Product Tags"]
  *     summary: 刪除商品標籤
  *     security:
  *       - BearerAuth: []

@@ -25,16 +25,12 @@ export class RoleController implements IController {
    */
   private initializeRoutes(): void {
     this.router.get("/", validationMiddleware(PaginationRequestDto, "query"), this.getRoles);
-
-    this.router.post("/", validationMiddleware(CreateRoleRequestDto, "body"), this.createRole);
-
-    this.router.put("/:id", validationMiddleware(UpdateRoleRequestDto, "body"), this.updateRole);
-
+    this.router.post("/", validationMiddleware(CreateRoleRequestDto), this.createRole);
+    this.router.put("/:id", validationMiddleware(UpdateRoleRequestDto), this.updateRole);
     this.router.delete("/:id", this.deleteRole);
-
     this.router.put(
       "/:id/pages",
-      validationMiddleware(UpdateRolePagesRequestDto, "body"),
+      validationMiddleware(UpdateRolePagesRequestDto),
       this.updateRolePages,
     );
   }

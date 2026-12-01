@@ -631,6 +631,22 @@ async function main(): Promise<void> {
   });
 
   logger.info("管理員帳號同步完成");
+
+  // ==========================================
+  // Step 7：建立營運品牌資訊
+  // ==========================================
+  await prisma.vendorProfile.upsert({
+    where: {
+      nodeId: operatorNode.id,
+    },
+    update: {},
+    create: {
+      nodeId: operatorNode.id,
+      brandName: operatorNode.name,
+    },
+  });
+
+  logger.info("營運品牌資訊建立完成");
   logger.info("Seed 完成");
 }
 

@@ -9,14 +9,9 @@ import type {
 export class VendorProfilePrismaRepository implements IVendorProfileRepository {
   constructor(private readonly ctx: IDbContext) {}
 
-  /**
-   * 取得業者品牌資訊
-   */
   public async findByNodeId(nodeId: string): Promise<VendorProfileWithBanners | null> {
     return this.ctx.prisma.vendorProfile.findUnique({
-      where: {
-        nodeId,
-      },
+      where: { nodeId },
       include: {
         banners: {
           orderBy: {
@@ -27,51 +22,36 @@ export class VendorProfilePrismaRepository implements IVendorProfileRepository {
     });
   }
 
-  /**
-   * 更新業者品牌資訊
-   */
-  public async update(
-    nodeId: string,
-    data: UpdateVendorProfileRequestDto,
-  ): Promise<VendorProfileWithBanners> {
-    const { banners, ...profileData } = data;
-
-    return this.ctx.prisma.$transaction(async (tx) => {
+  public async update(nodeId: string, data: UpdateVendorProfileRequestDto): Promise<void> {
+    await this.ctx.prisma.$transaction(async (tx) => {
       const profile = await tx.vendorProfile.update({
-        where: {
-          nodeId,
+        where: { nodeId },
+        data: {
+          brandName: data.brandName,
+          description: data.description,
+          brandImage: data.brandImage,
+          phone: data.phone,
+          email: data.email,
+          address: data.address,
         },
-        data: profileData,
       });
 
+      // 橫幅整批取代，空陣列代表清空
       await tx.vendorBanner.deleteMany({
         where: {
           vendorProfileId: profile.id,
         },
       });
 
-      if (banners.length > 0) {
+      if (data.banners.length > 0) {
         await tx.vendorBanner.createMany({
-          data: banners.map((banner, index) => ({
+          data: data.banners.map((banner, index) => ({
             vendorProfileId: profile.id,
             imageUrl: banner.imageUrl,
             sortOrder: banner.sortOrder ?? index + 1,
           })),
         });
       }
-
-      return tx.vendorProfile.findUniqueOrThrow({
-        where: {
-          id: profile.id,
-        },
-        include: {
-          banners: {
-            orderBy: {
-              sortOrder: "asc",
-            },
-          },
-        },
-      });
     });
   }
 }
