@@ -7,7 +7,7 @@ export class OptionsService {
   constructor(private readonly ctx: IServiceContext) {}
 
   /**
-   * 取得目前操作的 Node ID
+   * 取得目前操作的節點 ID
    */
   private getCurrentNodeId(): string {
     const currentNodeId = this.ctx.currentNodeId;
@@ -36,6 +36,17 @@ export class OptionsService {
    * 取得組織節點選項
    */
   public async getNodeOptions() {
+    const currentUser = this.ctx.currentUser;
+
+    if (!currentUser) {
+      throw new AppError(ErrorCode.UNAUTH, "使用者未登入");
+    }
+
+    // 所有營運角色都可以取得切換組織的選項
+    if (currentUser.nodeType !== "OPERATOR") {
+      throw new AppError(ErrorCode.PERMISSION);
+    }
+
     const nodes = await this.ctx.repos.options.findAllNodes();
 
     return nodes.map((node) => ({
@@ -48,7 +59,7 @@ export class OptionsService {
   }
 
   /**
-   * 取得問題分類選項
+   * 取得問答分類選項
    */
   public async getFaqCategoryOptions() {
     const currentNodeId = this.getCurrentNodeId();

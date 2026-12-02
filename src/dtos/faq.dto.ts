@@ -1,17 +1,17 @@
 // src/dtos/faq.dto.ts
-import { Expose } from "class-transformer";
+import { Expose, Type } from "class-transformer";
 import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 /**
  * 新增問答分類 Request DTO
  */
 export class CreateFaqCategoryRequestDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: "分類標題必須為字串" })
+  @IsNotEmpty({ message: "分類標題不得為空" })
   title!: string;
 
   @IsOptional()
-  @IsBoolean()
+  @IsBoolean({ message: "啟用狀態必須為布林值" })
   isActive?: boolean;
 }
 
@@ -20,16 +20,16 @@ export class CreateFaqCategoryRequestDto {
  */
 export class UpdateFaqCategoryRequestDto {
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: "分類標題必須為字串" })
+  @IsNotEmpty({ message: "分類標題不得為空" })
   title?: string;
 
   @IsOptional()
-  @IsInt()
+  @IsInt({ message: "分類排序必須為整數" })
   sortOrder?: number;
 
   @IsOptional()
-  @IsBoolean()
+  @IsBoolean({ message: "啟用狀態必須為布林值" })
   isActive?: boolean;
 }
 
@@ -51,26 +51,35 @@ export class FaqCategoryResponseDto {
 }
 
 /**
+ * 取得問答列表 Request DTO
+ */
+export class GetFaqsRequestDto {
+  @Type(() => Number)
+  @IsInt({ message: "分類 ID 必須為整數" })
+  categoryId!: number;
+}
+
+/**
  * 新增問答 Request DTO
  */
 export class CreateFaqRequestDto {
-  @IsInt()
+  @IsInt({ message: "分類 ID 必須為整數" })
   categoryId!: number;
 
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: "問答標題必須為字串" })
+  @IsNotEmpty({ message: "問答標題不得為空" })
   title!: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: "問答內容必須為字串" })
+  @IsNotEmpty({ message: "問答內容不得為空" })
   content!: string;
 
   @IsOptional()
-  @IsInt()
+  @IsInt({ message: "問答排序必須為整數" })
   sortOrder?: number;
 
   @IsOptional()
-  @IsBoolean()
+  @IsBoolean({ message: "啟用狀態必須為布林值" })
   isActive?: boolean;
 }
 
@@ -79,25 +88,25 @@ export class CreateFaqRequestDto {
  */
 export class UpdateFaqRequestDto {
   @IsOptional()
-  @IsInt()
+  @IsInt({ message: "分類 ID 必須為整數" })
   categoryId?: number;
 
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: "問答標題必須為字串" })
+  @IsNotEmpty({ message: "問答標題不得為空" })
   title?: string;
 
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: "問答內容必須為字串" })
+  @IsNotEmpty({ message: "問答內容不得為空" })
   content?: string;
 
   @IsOptional()
-  @IsInt()
+  @IsInt({ message: "問答排序必須為整數" })
   sortOrder?: number;
 
   @IsOptional()
-  @IsBoolean()
+  @IsBoolean({ message: "啟用狀態必須為布林值" })
   isActive?: boolean;
 }
 

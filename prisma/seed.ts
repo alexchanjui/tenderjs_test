@@ -70,7 +70,7 @@ const pagesData = [
 // pageCode：0 代表不屬於頁面的系統 API
 // ==========================================
 const permissionsData = [
-  // 系統 API
+  // 0 - 系統 API
   {
     pageCode: 0,
     name: "system:health",
@@ -137,6 +137,35 @@ const permissionsData = [
     isRequired: true,
     isActive: true,
     description: "修改個人密碼",
+  },
+
+  // 下拉選項
+  {
+    pageCode: 0,
+    name: "options:roles",
+    apiPath: "/api/options/roles",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "取得目前操作節點的角色選項",
+  },
+  {
+    pageCode: 0,
+    name: "options:nodes",
+    apiPath: "/api/options/nodes",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "取得組織節點選項，僅營運帳號可使用",
+  },
+  {
+    pageCode: 500,
+    name: "options:faq-categories",
+    apiPath: "/api/options/faq-categories",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "取得目前操作節點的問答分類選項",
   },
 
   // 100 - 使用者管理
@@ -327,6 +356,82 @@ const permissionsData = [
     isRequired: true,
     isActive: true,
     description: "更新業者品牌資訊",
+  },
+
+  // 500 - 業者品牌管理：問答分類
+  {
+    pageCode: 500,
+    name: "faq-category:list",
+    apiPath: "/api/faq-categories",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "查詢問答分類列表",
+  },
+  {
+    pageCode: 500,
+    name: "faq-category:create",
+    apiPath: "/api/faq-categories",
+    actionType: 1,
+    isRequired: true,
+    isActive: true,
+    description: "新增問答分類",
+  },
+  {
+    pageCode: 500,
+    name: "faq-category:update",
+    apiPath: "/api/faq-categories/:id",
+    actionType: 2,
+    isRequired: true,
+    isActive: true,
+    description: "更新問答分類",
+  },
+  {
+    pageCode: 500,
+    name: "faq-category:delete",
+    apiPath: "/api/faq-categories/:id",
+    actionType: 3,
+    isRequired: true,
+    isActive: true,
+    description: "刪除問答分類",
+  },
+
+  // 500 - 業者品牌管理：問答
+  {
+    pageCode: 500,
+    name: "faq:list",
+    apiPath: "/api/faqs",
+    actionType: 0,
+    isRequired: true,
+    isActive: true,
+    description: "查詢問答列表",
+  },
+  {
+    pageCode: 500,
+    name: "faq:create",
+    apiPath: "/api/faqs",
+    actionType: 1,
+    isRequired: true,
+    isActive: true,
+    description: "新增問答",
+  },
+  {
+    pageCode: 500,
+    name: "faq:update",
+    apiPath: "/api/faqs/:id",
+    actionType: 2,
+    isRequired: true,
+    isActive: true,
+    description: "更新問答",
+  },
+  {
+    pageCode: 500,
+    name: "faq:delete",
+    apiPath: "/api/faqs/:id",
+    actionType: 3,
+    isRequired: true,
+    isActive: true,
+    description: "刪除問答",
   },
 
   // 600 - 商品分類管理

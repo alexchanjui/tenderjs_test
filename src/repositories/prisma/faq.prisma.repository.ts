@@ -1,6 +1,5 @@
 // src/repositories/prisma/faq.prisma.repository.ts
 import type { Faq, FaqCategory } from "@prisma/client";
-
 import type {
   CreateFaqCategoryRequestDto,
   CreateFaqRequestDto,
@@ -14,13 +13,43 @@ export class FaqPrismaRepository implements IFaqRepository {
   constructor(private readonly ctx: IDbContext) {}
 
   /**
+   * 取得目前組織的問答分類列表
+   */
+  public async findAllCategories(nodeId: string): Promise<FaqCategory[]> {
+    return this.ctx.prisma.faqCategory.findMany({
+      where: {
+        vendorProfile: {
+          nodeId,
+        },
+      },
+      orderBy: {
+        sortOrder: "asc",
+      },
+    });
+  }
+
+  /**
+   * 取得目前組織的指定分類
+   */
+  public async findCategoryById(id: number, nodeId: string): Promise<FaqCategory | null> {
+    return this.ctx.prisma.faqCategory.findFirst({
+      where: {
+        id,
+        vendorProfile: {
+          nodeId,
+        },
+      },
+    });
+  }
+
+  /**
    * 新增問答分類
    */
   public async createCategory(
     vendorProfileId: string,
     data: CreateFaqCategoryRequestDto,
-  ): Promise<FaqCategory> {
-    return this.ctx.prisma.faqCategory.create({
+  ): Promise<void> {
+    await this.ctx.prisma.faqCategory.create({
       data: {
         vendorProfileId,
         title: data.title,
@@ -30,12 +59,54 @@ export class FaqPrismaRepository implements IFaqRepository {
   }
 
   /**
-   * 取得問答分類列表
+   * 更新目前組織的問答分類
    */
-  public async findAllCategories(vendorProfileId: string): Promise<FaqCategory[]> {
-    return this.ctx.prisma.faqCategory.findMany({
+  public async updateCategory(
+    id: number,
+    nodeId: string,
+    data: UpdateFaqCategoryRequestDto,
+  ): Promise<void> {
+    await this.ctx.prisma.faqCategory.update({
       where: {
-        vendorProfileId,
+        id,
+        vendorProfile: {
+          nodeId,
+        },
+      },
+      data: {
+        title: data.title,
+        sortOrder: data.sortOrder,
+        isActive: data.isActive,
+      },
+    });
+  }
+
+  /**
+   * 刪除目前組織的問答分類
+   */
+  public async deleteCategory(id: number, nodeId: string): Promise<void> {
+    await this.ctx.prisma.faqCategory.delete({
+      where: {
+        id,
+        vendorProfile: {
+          nodeId,
+        },
+      },
+    });
+  }
+
+  /**
+   * 取得目前組織指定分類的問答列表
+   */
+  public async findAllQa(categoryId: number, nodeId: string): Promise<Faq[]> {
+    return this.ctx.prisma.faq.findMany({
+      where: {
+        categoryId,
+        category: {
+          vendorProfile: {
+            nodeId,
+          },
+        },
       },
       orderBy: {
         sortOrder: "asc",
@@ -44,44 +115,10 @@ export class FaqPrismaRepository implements IFaqRepository {
   }
 
   /**
-   * 取得問答分類
-   */
-  public async findCategoryById(id: number): Promise<FaqCategory | null> {
-    return this.ctx.prisma.faqCategory.findUnique({
-      where: {
-        id,
-      },
-    });
-  }
-
-  /**
-   * 更新問答分類
-   */
-  public async updateCategory(id: number, data: UpdateFaqCategoryRequestDto): Promise<void> {
-    await this.ctx.prisma.faqCategory.update({
-      where: {
-        id,
-      },
-      data,
-    });
-  }
-
-  /**
-   * 刪除問答分類
-   */
-  public async deleteCategory(id: number): Promise<void> {
-    await this.ctx.prisma.faqCategory.delete({
-      where: {
-        id,
-      },
-    });
-  }
-
-  /**
    * 新增問答
    */
-  public async createQa(data: CreateFaqRequestDto): Promise<Faq> {
-    return this.ctx.prisma.faq.create({
+  public async createQa(data: CreateFaqRequestDto): Promise<void> {
+    await this.ctx.prisma.faq.create({
       data: {
         categoryId: data.categoryId,
         title: data.title,
@@ -93,49 +130,40 @@ export class FaqPrismaRepository implements IFaqRepository {
   }
 
   /**
-   * 取得問答列表
+   * 更新目前組織的問答
    */
-  public async findAllQa(categoryId: number): Promise<Faq[]> {
-    return this.ctx.prisma.faq.findMany({
-      where: {
-        categoryId,
-      },
-      orderBy: {
-        sortOrder: "asc",
-      },
-    });
-  }
-
-  /**
-   * 取得問答
-   */
-  public async findQaById(id: number): Promise<Faq | null> {
-    return this.ctx.prisma.faq.findUnique({
-      where: {
-        id,
-      },
-    });
-  }
-
-  /**
-   * 更新問答
-   */
-  public async updateQa(id: number, data: UpdateFaqRequestDto): Promise<void> {
+  public async updateQa(id: number, nodeId: string, data: UpdateFaqRequestDto): Promise<void> {
     await this.ctx.prisma.faq.update({
       where: {
         id,
+        category: {
+          vendorProfile: {
+            nodeId,
+          },
+        },
       },
-      data,
+      data: {
+        categoryId: data.categoryId,
+        title: data.title,
+        content: data.content,
+        sortOrder: data.sortOrder,
+        isActive: data.isActive,
+      },
     });
   }
 
   /**
-   * 刪除問答
+   * 刪除目前組織的問答
    */
-  public async deleteQa(id: number): Promise<void> {
+  public async deleteQa(id: number, nodeId: string): Promise<void> {
     await this.ctx.prisma.faq.delete({
       where: {
         id,
+        category: {
+          vendorProfile: {
+            nodeId,
+          },
+        },
       },
     });
   }

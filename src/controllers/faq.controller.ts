@@ -1,14 +1,15 @@
 // src/controllers/faq.controller.ts
 import { plainToInstance } from "class-transformer";
-import { Request, Response, Router } from "express";
+import { Router, type Request, type Response } from "express";
 import {
   CreateFaqCategoryRequestDto,
   CreateFaqRequestDto,
+  GetFaqsRequestDto,
   UpdateFaqCategoryRequestDto,
   UpdateFaqRequestDto,
 } from "../dtos/faq.dto";
 import { validationMiddleware } from "../middlewares/validation.middleware";
-import { FaqService } from "../services/faq.service";
+import type { FaqService } from "../services/faq.service";
 import * as R from "../utils/response";
 import type { IController } from "./interface/controller.interface";
 
@@ -39,7 +40,7 @@ export class FaqController implements IController {
     this.router.delete("/faq-categories/:id", this.deleteCategory);
 
     // 問答
-    this.router.get("/faqs", this.getQaList);
+    this.router.get("/faqs", validationMiddleware(GetFaqsRequestDto, "query"), this.getQaList);
     this.router.post("/faqs", validationMiddleware(CreateFaqRequestDto), this.createQa);
     this.router.put("/faqs/:id", validationMiddleware(UpdateFaqRequestDto), this.updateQa);
     this.router.delete("/faqs/:id", this.deleteQa);
@@ -69,10 +70,9 @@ export class FaqController implements IController {
    * 更新問答分類
    */
   private updateCategory = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
     const dto = plainToInstance(UpdateFaqCategoryRequestDto, req.body);
 
-    await this.faqService.updateCategory(Number(id), dto);
+    await this.faqService.updateCategory(Number(req.params.id), dto);
 
     R.success(res);
   };
@@ -81,9 +81,7 @@ export class FaqController implements IController {
    * 刪除問答分類
    */
   private deleteCategory = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
-
-    await this.faqService.deleteCategory(Number(id));
+    await this.faqService.deleteCategory(Number(req.params.id));
 
     R.success(res);
   };
@@ -92,9 +90,9 @@ export class FaqController implements IController {
    * 取得問答列表
    */
   private getQaList = async (req: Request, res: Response): Promise<void> => {
-    const categoryId = Number(req.query.categoryId);
+    const dto = plainToInstance(GetFaqsRequestDto, req.query);
 
-    const result = await this.faqService.getQaList(categoryId);
+    const result = await this.faqService.getQaList(dto.categoryId);
 
     R.success(res, result);
   };
@@ -114,10 +112,9 @@ export class FaqController implements IController {
    * 更新問答
    */
   private updateQa = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
     const dto = plainToInstance(UpdateFaqRequestDto, req.body);
 
-    await this.faqService.updateQa(Number(id), dto);
+    await this.faqService.updateQa(Number(req.params.id), dto);
 
     R.success(res);
   };
@@ -126,9 +123,7 @@ export class FaqController implements IController {
    * 刪除問答
    */
   private deleteQa = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const { id } = req.params;
-
-    await this.faqService.deleteQa(Number(id));
+    await this.faqService.deleteQa(Number(req.params.id));
 
     R.success(res);
   };

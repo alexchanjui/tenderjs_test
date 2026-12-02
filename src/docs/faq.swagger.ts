@@ -4,49 +4,44 @@
  * @openapi
  * /faq-categories:
  *   get:
- *     tags: ["共用｜FAQ"]
- *     summary: 取得問答分類列表
+ *     tags: ["Faq Categories"]
+ *     summary: "取得問答分類列表"
+ *     description: "取得目前操作組織的分類，依排序排列。"
  *     security:
  *       - BearerAuth: []
- *     parameters:
- *       - $ref: "#/components/parameters/NodeIdHeader"
  *     responses:
  *       200:
- *         description: 成功
+ *         description: "成功"
  *
  *   post:
- *     tags: ["共用｜FAQ"]
- *     summary: 新增問答分類
+ *     tags: ["Faq Categories"]
+ *     summary: "新增問答分類"
  *     security:
  *       - BearerAuth: []
- *     parameters:
- *       - $ref: "#/components/parameters/NodeIdHeader"
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - title
+ *             required: [title]
  *             properties:
  *               title:
  *                 type: string
- *                 example: 問題
+ *                 minLength: 1
+ *                 example: "訂購問題"
  *               isActive:
  *                 type: boolean
- *                 example: true
+ *                 default: true
  *     responses:
  *       200:
- *         description: 新增成功
- */
-
-/**
- * @openapi
+ *         description: "成功"
+ *
  * /faq-categories/{id}:
  *   put:
- *     tags: ["共用｜FAQ"]
- *     summary: 更新問答分類
+ *     tags: ["Faq Categories"]
+ *     summary: "更新問答分類"
+ *     description: "只能修改目前操作組織的分類。"
  *     security:
  *       - BearerAuth: []
  *     parameters:
@@ -55,7 +50,7 @@
  *         required: true
  *         schema:
  *           type: integer
- *           example: 1
+ *         description: "問答分類 ID"
  *     requestBody:
  *       required: true
  *       content:
@@ -65,7 +60,8 @@
  *             properties:
  *               title:
  *                 type: string
- *                 example: 問題
+ *                 minLength: 1
+ *                 example: "訂購問題"
  *               sortOrder:
  *                 type: integer
  *                 example: 1
@@ -74,11 +70,12 @@
  *                 example: true
  *     responses:
  *       200:
- *         description: 更新成功
+ *         description: "成功"
  *
  *   delete:
- *     tags: ["共用｜FAQ"]
- *     summary: 刪除問答分類
+ *     tags: ["Faq Categories"]
+ *     summary: "刪除問答分類"
+ *     description: "只能刪除目前操作組織的分類，並連帶刪除分類底下的問答。"
  *     security:
  *       - BearerAuth: []
  *     parameters:
@@ -87,35 +84,33 @@
  *         required: true
  *         schema:
  *           type: integer
- *           example: 1
+ *         description: "問答分類 ID"
  *     responses:
  *       200:
- *         description: 刪除成功
- */
-
-/**
- * @openapi
+ *         description: "成功"
+ *
  * /faqs:
  *   get:
- *     tags: ["共用｜FAQ"]
- *     summary: 取得問答列表
+ *     tags: ["Faqs"]
+ *     summary: "取得問答列表"
+ *     description: "取得目前操作組織指定分類的問答，依排序排列。"
  *     security:
  *       - BearerAuth: []
  *     parameters:
  *       - in: query
  *         name: categoryId
  *         required: true
- *         description: 問答分類 ID
  *         schema:
  *           type: integer
- *           example: 1
+ *         description: "問答分類 ID"
  *     responses:
  *       200:
- *         description: 成功
+ *         description: "成功"
  *
  *   post:
- *     tags: ["共用｜FAQ"]
- *     summary: 新增問答
+ *     tags: ["Faqs"]
+ *     summary: "新增問答"
+ *     description: "指定分類必須屬於目前操作的組織。"
  *     security:
  *       - BearerAuth: []
  *     requestBody:
@@ -124,37 +119,34 @@
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - categoryId
- *               - title
- *               - content
+ *             required: [categoryId, title, content]
  *             properties:
  *               categoryId:
  *                 type: integer
  *                 example: 1
  *               title:
  *                 type: string
- *                 example: 如何購買票券？
+ *                 minLength: 1
+ *                 example: "如何訂購？"
  *               content:
  *                 type: string
- *                 example: 請至票券購買頁面進行購買。
+ *                 minLength: 1
+ *                 example: "選擇商品後，依照結帳流程完成訂購。"
  *               sortOrder:
  *                 type: integer
- *                 example: 1
+ *                 default: 1
  *               isActive:
  *                 type: boolean
- *                 example: true
+ *                 default: true
  *     responses:
  *       200:
- *         description: 新增成功
- */
-
-/**
- * @openapi
+ *         description: "成功"
+ *
  * /faqs/{id}:
  *   put:
- *     tags: ["共用｜FAQ"]
- *     summary: 更新問答
+ *     tags: ["Faqs"]
+ *     summary: "更新問答"
+ *     description: "只能修改目前操作組織的問答，更換分類時也只能選擇同組織分類。"
  *     security:
  *       - BearerAuth: []
  *     parameters:
@@ -163,7 +155,7 @@
  *         required: true
  *         schema:
  *           type: integer
- *           example: 1
+ *         description: "問答 ID"
  *     requestBody:
  *       required: true
  *       content:
@@ -176,10 +168,12 @@
  *                 example: 1
  *               title:
  *                 type: string
- *                 example: 如何購買票券？
+ *                 minLength: 1
+ *                 example: "如何訂購？"
  *               content:
  *                 type: string
- *                 example: 請至票券購買頁面進行購買。
+ *                 minLength: 1
+ *                 example: "選擇商品後，依照結帳流程完成訂購。"
  *               sortOrder:
  *                 type: integer
  *                 example: 1
@@ -188,11 +182,12 @@
  *                 example: true
  *     responses:
  *       200:
- *         description: 更新成功
+ *         description: "成功"
  *
  *   delete:
- *     tags: ["共用｜FAQ"]
- *     summary: 刪除問答
+ *     tags: ["Faqs"]
+ *     summary: "刪除問答"
+ *     description: "只能刪除目前操作組織的問答。"
  *     security:
  *       - BearerAuth: []
  *     parameters:
@@ -201,8 +196,8 @@
  *         required: true
  *         schema:
  *           type: integer
- *           example: 1
+ *         description: "問答 ID"
  *     responses:
  *       200:
- *         description: 刪除成功
+ *         description: "成功"
  */
