@@ -40,7 +40,7 @@ const options: swaggerJsdoc.Options = {
       },
     },
     tags: [
-      { name: "共用｜Auth" },
+      { name: "Auth" },
       { name: "Users" },
       { name: "Roles" },
       { name: "Vendor Profile" },
@@ -50,7 +50,7 @@ const options: swaggerJsdoc.Options = {
       { name: "營運｜Product Categories" },
       { name: "營運｜Product Tags" },
       { name: "營運｜Pages" },
-      { name: "營運端｜Permissions" },
+      { name: "營運｜Permissions" },
     ],
   },
 

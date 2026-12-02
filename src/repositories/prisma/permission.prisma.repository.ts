@@ -10,16 +10,6 @@ import type { IPermissionRepository } from "../interface/permission.repository.i
 export class PermissionPrismaRepository implements IPermissionRepository {
   constructor(private readonly ctx: IDbContext) {}
 
-  /**
-   * 建立新權限
-   */
-  public async create(data: CreatePermissionRequestDto): Promise<Permission> {
-    return this.ctx.prisma.permission.create({ data });
-  }
-
-  /**
-   * 取得所有權限
-   */
   public async findAll(): Promise<Permission[]> {
     return this.ctx.prisma.permission.findMany({
       where: {
@@ -34,27 +24,18 @@ export class PermissionPrismaRepository implements IPermissionRepository {
     });
   }
 
-  /**
-   * 根據 ID 查找權限
-   */
   public async findById(id: number): Promise<Permission | null> {
     return this.ctx.prisma.permission.findUnique({
       where: { id },
     });
   }
 
-  /**
-   * 根據權限名稱查找權限
-   */
   public async findByName(name: string): Promise<Permission | null> {
     return this.ctx.prisma.permission.findUnique({
       where: { name },
     });
   }
 
-  /**
-   * 根據頁面 ID查找權限
-   */
   public async findByPageId(pageId: number): Promise<Permission[]> {
     return this.ctx.prisma.permission.findMany({
       where: {
@@ -64,26 +45,37 @@ export class PermissionPrismaRepository implements IPermissionRepository {
     });
   }
 
-  /**
-   * 更新權限資料
-   */
-  public async update(id: number, data: UpdatePermissionRequestDto): Promise<void> {
-    await this.ctx.prisma.permission.update({
-      where: { id },
-      data,
+  public async create(data: CreatePermissionRequestDto): Promise<void> {
+    await this.ctx.prisma.permission.create({
+      data: {
+        pageId: data.pageId,
+        name: data.name,
+        apiPath: data.apiPath,
+        actionType: data.actionType,
+        isRequired: data.isRequired,
+        description: data.description,
+      },
     });
   }
 
-  /**
-   * 批次刪除權限
-   */
-  public async batchDelete(ids: number[]): Promise<void> {
-    await this.ctx.prisma.permission.deleteMany({
-      where: {
-        id: {
-          in: ids,
-        },
+  public async update(id: number, data: UpdatePermissionRequestDto): Promise<void> {
+    await this.ctx.prisma.permission.update({
+      where: { id },
+      data: {
+        pageId: data.pageId,
+        name: data.name,
+        apiPath: data.apiPath,
+        actionType: data.actionType,
+        isActive: data.isActive,
+        isRequired: data.isRequired,
+        description: data.description,
       },
+    });
+  }
+
+  public async delete(id: number): Promise<void> {
+    await this.ctx.prisma.permission.delete({
+      where: { id },
     });
   }
 }

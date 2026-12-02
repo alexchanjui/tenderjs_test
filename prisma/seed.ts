@@ -120,6 +120,24 @@ const permissionsData = [
     isActive: true,
     description: "取得當前登入使用者資訊",
   },
+  {
+    pageCode: 0,
+    name: "user:update-me",
+    apiPath: "/api/users/me",
+    actionType: 2,
+    isRequired: true,
+    isActive: true,
+    description: "更新個人資料",
+  },
+  {
+    pageCode: 0,
+    name: "user:update-password",
+    apiPath: "/api/users/me/password",
+    actionType: 2,
+    isRequired: true,
+    isActive: true,
+    description: "修改個人密碼",
+  },
 
   // 100 - 使用者管理
   {
@@ -142,15 +160,6 @@ const permissionsData = [
   },
   {
     pageCode: 100,
-    name: "user:detail",
-    apiPath: "/api/users/:id",
-    actionType: 0,
-    isRequired: true,
-    isActive: true,
-    description: "查詢使用者詳細資訊",
-  },
-  {
-    pageCode: 100,
     name: "user:update",
     apiPath: "/api/users/:id",
     actionType: 2,
@@ -160,12 +169,12 @@ const permissionsData = [
   },
   {
     pageCode: 100,
-    name: "user:batch-delete",
-    apiPath: "/api/users/batch",
+    name: "user:delete",
+    apiPath: "/api/users/:id",
     actionType: 3,
     isRequired: true,
     isActive: true,
-    description: "批次刪除使用者",
+    description: "刪除使用者",
   },
 
   // 200 - 角色管理
@@ -274,15 +283,6 @@ const permissionsData = [
   },
   {
     pageCode: 400,
-    name: "vendor:detail",
-    apiPath: "/api/vendors/:id",
-    actionType: 0,
-    isRequired: true,
-    isActive: true,
-    description: "查詢業者詳細資訊",
-  },
-  {
-    pageCode: 400,
     name: "vendor:update",
     apiPath: "/api/vendors/:id",
     actionType: 2,
@@ -292,12 +292,12 @@ const permissionsData = [
   },
   {
     pageCode: 400,
-    name: "vendor:batch-delete",
-    apiPath: "/api/vendors/batch",
+    name: "vendor:delete",
+    apiPath: "/api/vendors/:id",
     actionType: 3,
     isRequired: true,
     isActive: true,
-    description: "批次刪除業者",
+    description: "刪除業者",
   },
   {
     pageCode: 400,
@@ -464,27 +464,6 @@ async function main(): Promise<void> {
   // Step 2：同步 API 權限
   // ==========================================
   logger.info(`同步 Permissions（${permissionsData.length} 筆）...`);
-
-  // upsert 不會刪除已從陣列移除的規則，因此明確清除停用項目
-  const obsoletePermissionNames = [
-    "role:detail",
-    "role:batch-delete",
-    "page:detail",
-    "page:batch-delete",
-  ];
-
-  // 非開發環境移除先前可能留下的自動登入規則
-  if (process.env.NODE_ENV !== "development") {
-    obsoletePermissionNames.push("auth:auto-login");
-  }
-
-  await prisma.permission.deleteMany({
-    where: {
-      name: {
-        in: obsoletePermissionNames,
-      },
-    },
-  });
 
   for (const { pageCode, ...permission } of permissionsData) {
     const pageId = pageCode === 0 ? null : pageIdByCode.get(pageCode);

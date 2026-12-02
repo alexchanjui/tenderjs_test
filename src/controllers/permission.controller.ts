@@ -1,12 +1,11 @@
 // src/controllers/permission.controller.ts
-import { Request, Response, Router } from "express";
-import { validationMiddleware } from "../middlewares/validation.middleware";
 import { plainToInstance } from "class-transformer";
-import { PermissionService } from "../services/permission.service";
+import { Router, type Request, type Response } from "express";
 import { CreatePermissionRequestDto, UpdatePermissionRequestDto } from "../dtos/permission.dto";
-import { BatchDeleteNumberIdsDto } from "../dtos/common.dto";
-import type { IController } from "./interface/controller.interface";
+import { validationMiddleware } from "../middlewares/validation.middleware";
+import type { PermissionService } from "../services/permission.service";
 import * as R from "../utils/response";
+import type { IController } from "./interface/controller.interface";
 
 export class PermissionController implements IController {
   public path = "/permissions";
@@ -20,20 +19,24 @@ export class PermissionController implements IController {
    * 初始化路由
    */
   private initializeRoutes(): void {
-    this.router.get("/all", this.getAllPermissions);
-    this.router.get("/:id", this.getPermissionById);
+    this.router.get("/", this.getPermissions);
     this.router.post("/", validationMiddleware(CreatePermissionRequestDto), this.createPermission);
     this.router.put(
       "/:id",
       validationMiddleware(UpdatePermissionRequestDto),
       this.updatePermission,
     );
-    this.router.delete(
-      "/batch",
-      validationMiddleware(BatchDeleteNumberIdsDto),
-      this.batchDeletePermission,
-    );
+    this.router.delete("/:id", this.deletePermission);
   }
+
+  /**
+   * 取得權限列表
+   */
+  private getPermissions = async (_req: Request, res: Response): Promise<void> => {
+    const result = await this.permissionService.getPermissions();
+
+    R.success(res, result);
+  };
 
   /**
    * 建立權限
@@ -41,26 +44,15 @@ export class PermissionController implements IController {
   private createPermission = async (req: Request, res: Response): Promise<void> => {
     const dto = plainToInstance(CreatePermissionRequestDto, req.body);
 
-    const result = await this.permissionService.createPermission(dto);
+    await this.permissionService.createPermission(dto);
 
-    R.success(res, result);
-  };
-
-  /**
-   * 取得權限詳細資訊
-   */
-  private getPermissionById = async (req: Request, res: Response): Promise<void> => {
-    const { id } = req.params;
-
-    const result = await this.permissionService.getPermissionById(Number(id));
-
-    R.success(res, result);
+    R.success(res);
   };
 
   /**
    * 更新權限
    */
-  private updatePermission = async (req: Request, res: Response): Promise<void> => {
+  private updatePermission = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     const dto = plainToInstance(UpdatePermissionRequestDto, req.body);
 
     await this.permissionService.updatePermission(Number(req.params.id), dto);
@@ -69,22 +61,11 @@ export class PermissionController implements IController {
   };
 
   /**
-   * 批次刪除權限
+   * 刪除權限
    */
-  private batchDeletePermission = async (req: Request, res: Response): Promise<void> => {
-    const dto = plainToInstance(BatchDeleteNumberIdsDto, req.body);
-
-    await this.permissionService.batchDeletePermission(dto.ids);
+  private deletePermission = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    await this.permissionService.deletePermission(Number(req.params.id));
 
     R.success(res);
-  };
-
-  /**
-   * 取得所有權限
-   */
-  private getAllPermissions = async (req: Request, res: Response): Promise<void> => {
-    const result = await this.permissionService.getAllPermissions();
-
-    R.success(res, result);
   };
 }

@@ -20,6 +20,7 @@ export class CreatePermissionRequestDto {
 
   @Type(() => Number)
   @IsInt({ message: "API 操作類型必須為整數" })
+  @Length(0, 3, { message: "API 操作類型必須介於 0~3" })
   actionType!: number;
 
   @IsOptional()
@@ -53,6 +54,7 @@ export class UpdatePermissionRequestDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: "API 操作類型必須為整數" })
+  @Length(0, 3, { message: "API 操作類型必須介於 0~3" })
   actionType?: number;
 
   @IsOptional()

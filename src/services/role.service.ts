@@ -11,6 +11,7 @@ import {
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
 import type { IServiceContext } from "../types/service.context";
+import { invalidateRoleSessions } from "../caches/session.cache";
 
 export class RoleService {
   constructor(private readonly ctx: IServiceContext) {}
@@ -114,6 +115,11 @@ export class RoleService {
     }
 
     await this.ctx.repos.role.update(id, data);
+
+    // 停用角色後，撤銷使用該角色的所有登入
+    if (data.isActive === false) {
+      await invalidateRoleSessions(id);
+    }
   }
 
   /**
@@ -141,7 +147,9 @@ export class RoleService {
     }
 
     await this.ctx.repos.role.delete(id);
-    await invalidateRolePages(id);
+
+    // 清除角色的頁面權限快取，並撤銷使用該角色的所有登入
+    await Promise.all([invalidateRolePages(id), invalidateRoleSessions(id)]);
   }
 
   /**

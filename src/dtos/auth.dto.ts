@@ -6,14 +6,12 @@ import { IsString, Length } from "class-validator";
  * 登入 Request DTO
  */
 export class LoginRequestDto {
-  @IsString({ message: "帳號必須是字串" })
+  @IsString({ message: "帳號必須為字串" })
   @Length(2, 20, { message: "帳號長度需介於 2~20 字元" })
   account!: string;
 
   @IsString({ message: "密碼必須為字串" })
-  @Length(8, 16, {
-    message: "密碼長度需介於 8~16 字元",
-  })
+  @Length(8, 16, { message: "密碼長度需介於 8~16 字元" })
   password!: string;
 
   @IsString({ message: "驗證碼 ID 必須為字串" })
@@ -27,14 +25,12 @@ export class LoginRequestDto {
  * 自動登入 Request DTO
  */
 export class AutoLoginRequestDto {
-  @IsString({ message: "帳號必須是字串" })
+  @IsString({ message: "帳號必須為字串" })
   @Length(2, 20, { message: "帳號長度需介於 2~20 字元" })
   account!: string;
 
   @IsString({ message: "密碼必須為字串" })
-  @Length(8, 16, {
-    message: "密碼長度需介於 8~16 字元",
-  })
+  @Length(8, 16, { message: "密碼長度需介於 8~16 字元" })
   password!: string;
 }
 

@@ -12,6 +12,7 @@ import {
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
 import type { IServiceContext } from "../types/service.context";
+import { invalidateUserSessions } from "../caches/session.cache";
 
 export class UserService {
   constructor(private readonly ctx: IServiceContext) {}
@@ -166,6 +167,11 @@ export class UserService {
     }
 
     await this.ctx.repos.user.update(id, data);
+
+    // 停用帳號或更換角色後，撤銷使用者的所有登入
+    if (data.isActive === false || (data.roleId !== undefined && data.roleId !== user.roleId)) {
+      await invalidateUserSessions(id);
+    }
   }
 
   /**
@@ -195,6 +201,9 @@ export class UserService {
     }
 
     await this.ctx.repos.user.delete(id);
+
+    // 刪除使用者後，撤銷使用者的所有登入
+    await invalidateUserSessions(id);
   }
 
   /**
@@ -261,5 +270,8 @@ export class UserService {
     const hashedPassword = await bcrypt.hash(data.newPassword, 10);
 
     await this.ctx.repos.user.updatePersonalPassword(currentUser.id, hashedPassword);
+
+    // 更新個人密碼後，撤銷使用者的所有登入
+    await invalidateUserSessions(currentUser.id);
   }
 }

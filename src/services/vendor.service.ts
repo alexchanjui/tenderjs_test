@@ -11,6 +11,7 @@ import {
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
 import type { IServiceContext } from "../types/service.context";
+import { invalidateNodeSessions } from "../caches/session.cache";
 
 export class VendorService {
   constructor(private readonly ctx: IServiceContext) {}
@@ -83,6 +84,11 @@ export class VendorService {
     }
 
     await this.ctx.repos.vendor.update(id, data);
+
+    // 停用業者後，撤銷使用該業者的所有登入
+    if (data.isActive === false) {
+      await invalidateNodeSessions(id);
+    }
   }
 
   /**
@@ -101,7 +107,8 @@ export class VendorService {
 
     await this.ctx.repos.vendor.delete(id);
 
-    await invalidateNodePages(id);
+    // 清除組織的頁面權限快取，撤銷該組織使用者的所有登入
+    await Promise.all([invalidateNodePages(id), invalidateNodeSessions(id)]);
   }
 
   /**

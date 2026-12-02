@@ -70,12 +70,12 @@
  *                   account:
  *                     type: string
  *                     minLength: 2
- *                     maxLength: 50
+ *                     maxLength: 20
  *                     example: "kaohadmin"
  *                   username:
  *                     type: string
  *                     minLength: 2
- *                     maxLength: 50
+ *                     maxLength: 20
  *                     example: "業者管理員"
  *                   email:
  *                     type: string
@@ -84,8 +84,8 @@
  *                   password:
  *                     type: string
  *                     format: password
- *                     minLength: 6
- *                     maxLength: 100
+ *                     minLength: 8
+ *                     maxLength: 16
  *                     example: "password123"
  *     responses:
  *       200:

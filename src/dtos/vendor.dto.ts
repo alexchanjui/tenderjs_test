@@ -5,7 +5,6 @@ import {
   IsBoolean,
   IsEmail,
   IsInt,
-  IsNotEmpty,
   IsOptional,
   IsString,
   Length,
@@ -19,21 +18,18 @@ import {
  */
 export class CreateVendorAdminDto {
   @IsString({ message: "管理員帳號必須為字串" })
-  @IsNotEmpty({ message: "管理員帳號不得為空" })
-  @Length(2, 50, { message: "管理員帳號長度需介於 2~50 字元" })
+  @Length(2, 20, { message: "管理員帳號長度需介於 2~20 字元" })
   account!: string;
 
   @IsString({ message: "管理員名稱必須為字串" })
-  @IsNotEmpty({ message: "管理員名稱不得為空" })
-  @Length(2, 50, { message: "管理員名稱長度需介於 2~50 字元" })
+  @Length(2, 20, { message: "管理員名稱長度需介於 2~20 字元" })
   username!: string;
 
   @IsEmail({}, { message: "Email 格式錯誤" })
   email!: string;
 
   @IsString({ message: "密碼必須為字串" })
-  @IsNotEmpty({ message: "密碼不得為空" })
-  @Length(6, 100, { message: "密碼長度需介於 6~100 字元" })
+  @Length(8, 16, { message: "密碼長度需介於 8~16 字元" })
   password!: string;
 }
 

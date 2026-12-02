@@ -1,9 +1,9 @@
 // src/services/permission.service.ts
 import { plainToInstance } from "class-transformer";
 import {
-  CreatePermissionRequestDto,
   PermissionResponseDto,
-  UpdatePermissionRequestDto,
+  type CreatePermissionRequestDto,
+  type UpdatePermissionRequestDto,
 } from "../dtos/permission.dto";
 import { AppError } from "../errors/app.error";
 import { ErrorCode } from "../errors/error.codes";
@@ -14,31 +14,9 @@ export class PermissionService {
   constructor(private readonly ctx: IServiceContext) {}
 
   /**
-   * 建立權限
+   * 取得權限列表
    */
-  public async createPermission(data: CreatePermissionRequestDto): Promise<void> {
-    if (data.pageId != null && !(await this.ctx.repos.page.findById(data.pageId))) {
-      throw new AppError(ErrorCode.DATA_NOT_FOUND, "頁面不存在");
-    }
-
-    // 檢查名稱
-    const permissionByName = await this.ctx.repos.permission.findByName(data.name);
-
-    if (permissionByName) {
-      throw new AppError(ErrorCode.DUPLICATE, "權限名稱已存在");
-    }
-
-    // 建立權限
-    await this.ctx.repos.permission.create(data);
-
-    // 重新載入權限快取
-    await cacheInitService.reloadPermissionRules();
-  }
-
-  /**
-   * 取得所有權限
-   */
-  public async getAllPermissions(): Promise<PermissionResponseDto[]> {
+  public async getPermissions(): Promise<PermissionResponseDto[]> {
     const permissions = await this.ctx.repos.permission.findAll();
 
     return plainToInstance(PermissionResponseDto, permissions, {
@@ -47,18 +25,28 @@ export class PermissionService {
   }
 
   /**
-   * 取得權限詳細資訊
+   * 建立權限
    */
-  public async getPermissionById(id: number): Promise<PermissionResponseDto> {
-    const permission = await this.ctx.repos.permission.findById(id);
+  public async createPermission(data: CreatePermissionRequestDto): Promise<void> {
+    // 有指定頁面時，確認頁面存在
+    if (data.pageId != null) {
+      const page = await this.ctx.repos.page.findById(data.pageId);
 
-    if (!permission) {
-      throw new AppError(ErrorCode.DATA_NOT_FOUND, "權限不存在");
+      if (!page) {
+        throw new AppError(ErrorCode.DATA_NOT_FOUND, "頁面不存在");
+      }
     }
 
-    return plainToInstance(PermissionResponseDto, permission, {
-      excludeExtraneousValues: true,
-    });
+    const permission = await this.ctx.repos.permission.findByName(data.name);
+
+    if (permission) {
+      throw new AppError(ErrorCode.DUPLICATE, "權限名稱已存在");
+    }
+
+    await this.ctx.repos.permission.create(data);
+
+    // API 規則有異動，重新載入快取
+    await cacheInitService.reloadPermissionRules();
   }
 
   /**
@@ -71,7 +59,15 @@ export class PermissionService {
       throw new AppError(ErrorCode.DATA_NOT_FOUND, "權限不存在");
     }
 
-    // 檢查頁面
+    // 名稱有變更時，檢查是否與其他權限重複
+    if (data.name !== undefined && data.name !== permission.name) {
+      const existingPermission = await this.ctx.repos.permission.findByName(data.name);
+
+      if (existingPermission && existingPermission.id !== id) {
+        throw new AppError(ErrorCode.DUPLICATE, "權限名稱已存在");
+      }
+    }
+
     if (data.pageId != null) {
       const page = await this.ctx.repos.page.findById(data.pageId);
 
@@ -82,17 +78,15 @@ export class PermissionService {
 
     await this.ctx.repos.permission.update(id, data);
 
-    // 重新載入權限快取
     await cacheInitService.reloadPermissionRules();
   }
 
   /**
-   * 批次刪除權限
+   * 刪除權限
    */
-  public async batchDeletePermission(ids: number[]): Promise<void> {
-    await this.ctx.repos.permission.batchDelete(ids);
+  public async deletePermission(id: number): Promise<void> {
+    await this.ctx.repos.permission.delete(id);
 
-    // 重新載入權限快取
     await cacheInitService.reloadPermissionRules();
   }
 }
