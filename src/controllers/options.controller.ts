@@ -20,6 +20,8 @@ export class OptionsController implements IController {
     this.router.get("/roles", this.getRoleOptions);
     this.router.get("/nodes", this.getNodeOptions);
     this.router.get("/faq-categories", this.getFaqCategoryOptions);
+    this.router.get("/product-categories", this.getProductCategoryOptions);
+    this.router.get("/product-tags", this.getProductTagOptions);
   }
 
   /**
@@ -45,6 +47,24 @@ export class OptionsController implements IController {
    */
   private getFaqCategoryOptions = async (_req: Request, res: Response): Promise<void> => {
     const result = await this.optionsService.getFaqCategoryOptions();
+
+    R.success(res, result);
+  };
+
+  /**
+   * 取得商品分類選項
+   */
+  private getProductCategoryOptions = async (_req: Request, res: Response): Promise<void> => {
+    const result = await this.optionsService.getProductCategoryOptions();
+
+    R.success(res, result);
+  };
+
+  /**
+   * 取得商品標籤選項
+   */
+  private getProductTagOptions = async (_req: Request, res: Response): Promise<void> => {
+    const result = await this.optionsService.getProductTagOptions();
 
     R.success(res, result);
   };

@@ -1,5 +1,5 @@
 // src/repositories/interface/options.repository.interface.ts
-import type { FaqCategory, Node, Role } from "@prisma/client";
+import type { FaqCategory, Node, Role, ProductCategory, ProductTag } from "@prisma/client";
 
 export type NodeWithPages = Node & {
   nodePages: {
@@ -13,4 +13,6 @@ export interface IOptionsRepository {
   findAllRoles(nodeId: string): Promise<Role[]>;
   findAllNodes(): Promise<NodeWithPages[]>;
   findAllFaqCategories(nodeId: string): Promise<FaqCategory[]>;
+  findAllProductCategories(): Promise<ProductCategory[]>;
+  findAllProductTags(): Promise<ProductTag[]>;
 }

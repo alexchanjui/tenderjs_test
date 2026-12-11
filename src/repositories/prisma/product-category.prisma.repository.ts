@@ -40,6 +40,12 @@ export class ProductCategoryPrismaRepository implements IProductCategoryReposito
     ]);
   }
 
+  public async findById(id: number): Promise<ProductCategory | null> {
+    return this.ctx.prisma.productCategory.findUnique({
+      where: { id },
+    });
+  }
+
   public async create(data: CreateProductCategoryRequestDto): Promise<void> {
     await this.ctx.prisma.productCategory.create({
       data: {

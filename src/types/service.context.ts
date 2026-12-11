@@ -11,6 +11,7 @@ import type { IVendorProfileRepository } from "../repositories/interface/vendor-
 import type { IVendorRepository } from "../repositories/interface/vendor.repository.interface";
 import type { IProductCategoryRepository } from "../repositories/interface/product-category.repository.interface";
 import type { IProductTagRepository } from "../repositories/interface/product-tag.interface";
+import type { IProductRepository } from "../repositories/interface/product.repository.interface";
 import type { LoggerService } from "../utils/logger";
 
 /**
@@ -45,6 +46,7 @@ export interface IRepositoryContext {
   vendorProfile: IVendorProfileRepository;
   productCategory: IProductCategoryRepository;
   productTag: IProductTagRepository;
+  product: IProductRepository;
 }
 
 /**

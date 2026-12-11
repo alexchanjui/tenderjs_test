@@ -11,6 +11,7 @@ export interface IProductCategoryRepository {
     take: number;
     keyword?: string;
   }): Promise<[ProductCategory[], number]>;
+  findById(id: number): Promise<ProductCategory | null>;
   create(data: CreateProductCategoryRequestDto): Promise<void>;
   update(id: number, data: UpdateProductCategoryRequestDto): Promise<void>;
   delete(id: number): Promise<void>;

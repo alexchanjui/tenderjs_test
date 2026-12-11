@@ -44,6 +44,7 @@ const options: swaggerJsdoc.Options = {
       { name: "Options" },
       { name: "Users" },
       { name: "Roles" },
+      { name: "Products" },
       { name: "Vendor Profile" },
       { name: "Faq Categories" },
       { name: "Faqs" },

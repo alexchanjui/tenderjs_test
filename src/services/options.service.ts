@@ -70,4 +70,28 @@ export class OptionsService {
       value: category.id,
     }));
   }
+
+  /**
+   * 取得商品分類選項
+   */
+  public async getProductCategoryOptions() {
+    const categories = await this.ctx.repos.options.findAllProductCategories();
+
+    return categories.map((category) => ({
+      label: category.name,
+      value: category.id,
+    }));
+  }
+
+  /**
+   * 取得商品標籤選項
+   */
+  public async getProductTagOptions() {
+    const tags = await this.ctx.repos.options.findAllProductTags();
+
+    return tags.map((tag) => ({
+      label: tag.name,
+      value: tag.id,
+    }));
+  }
 }

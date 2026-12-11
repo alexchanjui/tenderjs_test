@@ -11,6 +11,7 @@ export interface IProductTagRepository {
     take?: number;
     keyword?: string;
   }): Promise<[ProductTag[], number]>;
+  findByIds(ids: number[]): Promise<ProductTag[]>;
   create(data: CreateProductTagRequestDto): Promise<void>;
   update(id: number, data: UpdateProductTagRequestDto): Promise<void>;
   delete(id: number): Promise<void>;

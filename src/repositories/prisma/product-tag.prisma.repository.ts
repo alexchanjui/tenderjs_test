@@ -40,6 +40,16 @@ export class ProductTagPrismaRepository implements IProductTagRepository {
     ]);
   }
 
+  public async findByIds(ids: number[]): Promise<ProductTag[]> {
+    return this.ctx.prisma.productTag.findMany({
+      where: {
+        id: {
+          in: ids,
+        },
+      },
+    });
+  }
+
   public async create(data: CreateProductTagRequestDto): Promise<void> {
     await this.ctx.prisma.productTag.create({
       data: {

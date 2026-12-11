@@ -15,6 +15,7 @@ import { OptionsPrismaRepository } from "./repositories/prisma/options.prisma.re
 import { FaqPrismaRepository } from "./repositories/prisma/faq.prisma.repository";
 import { ProductCategoryPrismaRepository } from "./repositories/prisma/product-category.prisma.repository";
 import { ProductTagPrismaRepository } from "./repositories/prisma/product-tag.prisma.repository";
+import { ProductPrismaRepository } from "./repositories/prisma/product.prisma.repository";
 
 // Services
 import { HealthService } from "./services/health.service";
@@ -29,6 +30,7 @@ import { OptionsService } from "./services/options.service";
 import { FaqService } from "./services/faq.service";
 import { ProductCategoryService } from "./services/product-category.service";
 import { ProductTagService } from "./services/product-tag.service";
+import { ProductService } from "./services/product.service";
 
 // Controllers
 import type { IController } from "./controllers/interface/controller.interface";
@@ -44,6 +46,7 @@ import { OptionsController } from "./controllers/options.controller";
 import { FaqController } from "./controllers/faq.controller";
 import { ProductCategoryController } from "./controllers/product-category.controller";
 import { ProductTagController } from "./controllers/product-tag.controller";
+import { ProductController } from "./controllers/product.controller";
 
 // Types
 import type { IServiceContext } from "./types/service.context";
@@ -75,6 +78,7 @@ export class AppContainer {
     const faqRepo = new FaqPrismaRepository(dbContext);
     const productCategoryRepo = new ProductCategoryPrismaRepository(dbContext);
     const productTagRepo = new ProductTagPrismaRepository(dbContext);
+    const productRepo = new ProductPrismaRepository(dbContext);
 
     /**
      * 建立 Service 共用依賴
@@ -94,6 +98,7 @@ export class AppContainer {
         faq: faqRepo,
         productCategory: productCategoryRepo,
         productTag: productTagRepo,
+        product: productRepo,
       },
       get currentUser() {
         return requestContextStorage.getStore()?.currentUser;
@@ -118,6 +123,7 @@ export class AppContainer {
     const faqService = new FaqService(ctx);
     const productCategoryService = new ProductCategoryService(ctx);
     const productTagService = new ProductTagService(ctx);
+    const productService = new ProductService(ctx);
 
     /**
      * 組裝 Controllers
@@ -135,6 +141,7 @@ export class AppContainer {
       new FaqController(faqService),
       new ProductCategoryController(productCategoryService),
       new ProductTagController(productTagService),
+      new ProductController(productService),
     ];
   }
 }
